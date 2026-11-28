@@ -31,6 +31,7 @@
 		7E1F05263ECFC7F3E64EC9DB /* release-notes in Resources */ = {isa = PBXBuildFile; fileRef = 92321D956BF791BA11C76662 /* release-notes */; };
 		7FC9C92FCE9783FBAC90971B /* CollectionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 667A44B25AC6FAF1BBC3B154 /* CollectionSheet.swift */; };
 		815275C41A1B0D3D66E3D939 /* BisectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B795C47ECDFF10A726ECFDA0 /* BisectView.swift */; };
+		83DBEE9ADE054FD4602C08E9 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 30BED49D3DBAFED1FF27A1DA /* AppIcon.icon */; };
 		86E760399E956750A10DC986 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC9EBD9F28B49969A6D335D /* Sparkle */; };
 		92BF6C1C464C2C813B8FE030 /* InstalledView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B72EE4ABCABDFF5EEC268D /* InstalledView.swift */; };
 		95C0C9AEA819D620A641CD00 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5CEAACA199435D4A4282751F /* Localizable.xcstrings */; };
@@ -72,6 +73,7 @@
 		2521CC450C378D7A7830C95E /* NexusModSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NexusModSheet.swift; sourceTree = "<group>"; };
 		275D56ADD869132CDA9B3D6D /* ConfigEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigEditorView.swift; sourceTree = "<group>"; };
 		27BB4B7EB0BDCA9B8772C45C /* SavesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavesView.swift; sourceTree = "<group>"; };
+		30BED49D3DBAFED1FF27A1DA /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		341555E4992218C6A0DFB554 /* PlayReports.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayReports.swift; sourceTree = "<group>"; };
 		36BD33902DFD3EF0DAE6802F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		3751918581379943B9AB023D /* AppModel+Nexus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Nexus.swift"; sourceTree = "<group>"; };
@@ -152,6 +154,7 @@
 			children = (
 				9603579CCCD6BA0E539392AF /* Activity.swift */,
 				EE4CCEF9AC44C47D087228C3 /* AppCommands.swift */,
+				30BED49D3DBAFED1FF27A1DA /* AppIcon.icon */,
 				069446A1405624737E5016E5 /* AppMenus.swift */,
 				98B379ABC7330965D2DBC833 /* AppModel.swift */,
 				847385174D1906D29421D1B4 /* AppModel+Installing.swift */,
@@ -286,6 +289,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83DBEE9ADE054FD4602C08E9 /* AppIcon.icon in Resources */,
 				DAC272AC390752F7D3E7F5DC /* Assets.xcassets in Resources */,
 				3F5760A9F180C2D75771B622 /* InfoPlist.xcstrings in Resources */,
 				95C0C9AEA819D620A641CD00 /* Localizable.xcstrings in Resources */,

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Bold teardrop seed with a 4-point star cutout -->
+  <path fill-rule="evenodd" fill="#FFFFFF"
+        d="M 512 204
+           C 512 204 756 446 756 604
+           C 756 738 646 824 512 824
+           C 378 824 268 738 268 604
+           C 268 446 512 204 512 204 Z
+           M 512 436
+           Q 526 558 640 578
+           Q 526 598 512 720
+           Q 498 598 384 578
+           Q 498 558 512 436 Z"/>
+</svg>
