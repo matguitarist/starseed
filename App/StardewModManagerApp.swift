@@ -52,6 +52,9 @@ struct StardewModManagerApp: App {
                         switch target {
                         case "log": model.openLogFromNotification(crash: false)
                         case "crash-log": model.openLogFromNotification(crash: true)
+                        case let target? where target.hasPrefix("collection:"):
+                            model.showCollection(forProfile: String(target.dropFirst("collection:".count)))
+                            NSApp.activate()
                         default:
                             model.sidebarSelection = .updates
                             NSApp.activate()

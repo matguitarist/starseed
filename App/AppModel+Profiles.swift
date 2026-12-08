@@ -4,6 +4,9 @@
 struct ProfileCollection: Codable, Equatable {
     let slug: String
     let name: String
+    /// The revision its mods were last installed from; nil for profiles made before Starseed kept it
+    /// (the first check takes the latest as theirs).
+    var revision: Int? = nil
 }
 
 import AppKit

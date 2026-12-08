@@ -1122,6 +1122,40 @@
         }
       }
     },
+    "Install what's new or newer in this revision, and add it to this profile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installieren, was in dieser Revision neu oder neuer ist, und es diesem Profil hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar lo nuevo o más reciente de esta revisión y añadirlo a este perfil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer ce qui est nouveau ou plus récent dans cette révision, et l’ajouter à ce profil"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar o que é novo ou mais recente nesta revisão e adicionar a este perfil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装此修订版中新增或更新的内容，并加入此配置方案"
+          }
+        }
+      }
+    },
     "No Mods to Check" : {
       "localizations" : {
         "de" : {
@@ -1220,6 +1254,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "报告问题…"
+          }
+        }
+      }
+    },
+    "Revision %lld is out. This profile has revision %lld." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revision %1$lld ist erschienen. Dieses Profil hat Revision %2$lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya salió la revisión %1$lld. Este perfil tiene la revisión %2$lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La révision %1$lld est sortie. Ce profil a la révision %2$lld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A revisão %1$lld saiu. Este perfil tem a revisão %2$lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修订版 %1$lld 已发布。此配置方案使用修订版 %2$lld。"
+          }
+        }
+      }
+    },
+    "Revision %lld. Click to see what changed and install it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revision %lld. Klicken Sie, um die Änderungen zu sehen und sie zu installieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisión %lld. Haz clic para ver qué cambió e instalarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Révision %lld. Cliquez pour voir ce qui a changé et l’installer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisão %lld. Clique para ver o que mudou e instalá-la."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修订版 %lld。点按查看更改并安装。"
           }
         }
       }
@@ -1394,6 +1496,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由于对应模组未安装，游戏从“%2$@”中丢弃了 %1$@。"
+          }
+        }
+      }
+    },
+    "Update to Revision %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf Revision %lld aktualisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar a la revisión %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer à la révision %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar para a revisão %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新到修订版 %lld"
           }
         }
       }
@@ -1598,6 +1734,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "· 修订版 %lld"
+          }
+        }
+      }
+    },
+    "“%@” has a new revision" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ hat eine neue Revision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» tiene una nueva revisión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » a une nouvelle révision"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” tem uma nova revisão"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”有新的修订版"
           }
         }
       }

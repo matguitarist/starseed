@@ -294,6 +294,17 @@ struct ProfileOverview: View {
             } else {
                 ProgressView().controlSize(.small)
             }
+            if let newer = model.newerRevision(forProfile: model.activeProfile ?? ""), let have = model.profileCollections[model.activeProfile ?? ""]?.revision {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Revision \(newer.revisionNumber) is out. This profile has revision \(have).", systemImage: "sparkles")
+                        .foregroundStyle(.blue)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Update to Revision \(newer.revisionNumber)") { model.updateCollection(forProfile: model.activeProfile ?? "") }
+                        .buttonStyle(.borderedProminent)
+                        .help("Install what's new or newer in this revision, and add it to this profile")
+                }
+                .font(.callout)
+            }
             HStack {
                 Button("Show Collection…") { model.showCollection(forProfile: model.activeProfile ?? "") }
                     .buttonStyle(.borderedProminent)

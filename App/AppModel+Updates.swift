@@ -172,6 +172,7 @@ extension AppModel {
         updateCheckStep = ProgressStep(text: String(localized: "Looking up requirements…"), fraction: 0.3)
         await resolveMissingDependencies()
         notifyAboutNewUpdates()
+        Task { await checkCollectionRevisions() }
         Task { await loadNexusModInfo() }
         await prefetchNexusFiles { done, total in
             self.updateCheckStep = ProgressStep(

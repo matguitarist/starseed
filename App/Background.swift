@@ -9,6 +9,7 @@ enum Preferences {
     static let notifyUpdates = "notifyUpdates"              // default on
     static let showMenuBarIcon = "showMenuBarIcon"          // default on
     static let notifiedUpdates = "notifiedUpdates"          // ["uniqueid@version"]
+    static let notifiedRevisions = "notifiedRevisions"      // ["collection-slug@revision"]
     static let backupBeforePlay = "backupBeforePlay"        // default on
     static let reportAfterPlaying = "reportAfterPlaying"    // default on
     static let showModPictures = "showModPictures"          // default on

@@ -217,6 +217,7 @@ struct CollectionSheet: View {
                     model.useCollectionProfile(revision, mods: includedMods)
                 }
                 model.installCollection(modsToInstall + (smapiRowNeedingInstall.map { [$0] } ?? []))
+                if let revision { model.markInstalled(revision) }
                 dismiss()
             }
             .keyboardShortcut(.defaultAction)

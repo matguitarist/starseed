@@ -165,7 +165,8 @@ extension AppModel {
         let ids = ProfileRules.merged(profiles[name] ?? [],
                                       adding: ProfileRules.smapiBundled(mods.map(\.uniqueID)) + installedUniqueIDs(for: collectionMods))
         profiles[name] = ids
-        profileCollections[name] = ProfileCollection(slug: revision.collection.slug, name: revision.collection.name)
+        profileCollections[name] = ProfileCollection(slug: revision.collection.slug, name: revision.collection.name,
+                                                     revision: revision.revisionNumber)
         persistProfiles()
         activeProfile = name
         applyEnabledSet(ids, title: String(localized: "profile “\(name)”"), undoable: false)
