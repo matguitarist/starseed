@@ -235,6 +235,7 @@ private struct UpdatesSettings: View {
 
 private struct NexusSettings: View {
     @AppModelEnvironment private var model
+    @AppStorage(Preferences.showAdultContent) private var showAdultContent = false
     @State private var keyDraft = ""
     @State private var revealKey = false
     @State private var changingKey = false
@@ -299,6 +300,16 @@ private struct NexusSettings: View {
                 Text("Mod Manager Downloads")
             } footer: {
                 Text("Links in this app open in its own Nexus browser, which catches these downloads itself. Making this app the default also catches “Mod Manager Download” clicks in Safari or Chrome.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle("Show adult mods and collections", isOn: $showAdultContent)
+            } header: {
+                Text("Browsing")
+            } footer: {
+                Text("Browse Nexus and Collections leave out what Nexus marks as adult content unless this is on.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

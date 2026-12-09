@@ -116,20 +116,25 @@ extension NexusClient {
         public let totalCount: Int
     }
 
-    public func searchCollections(
-        query: String,
-        sort: CollectionSort,
-        offset: Int = 0,
-        count: Int = 30
-    ) async throws -> CollectionPage {
-        var filter: [String: Any] = [
-            "gameDomain": [["value": Self.gameDomain, "op": "EQUALS"]],
-            "adultContent": [["value": false, "op": "EQUALS"]],
-        ]
+    /// The search filter for collections: Stardew Valley only, adult collections left out unless `includeAdult`.
+    static func collectionsFilter(query: String, includeAdult: Bool) -> [String: Any] {
+        var filter: [String: Any] = ["gameDomain": [["value": gameDomain, "op": "EQUALS"]]]
+        if !includeAdult { filter["adultContent"] = [["value": false, "op": "EQUALS"]] }
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty {
             filter["generalSearch"] = [["value": trimmed, "op": "WILDCARD"]]
         }
+        return filter
+    }
+
+    public func searchCollections(
+        query: String,
+        sort: CollectionSort,
+        includeAdult: Bool = false,
+        offset: Int = 0,
+        count: Int = 30
+    ) async throws -> CollectionPage {
+        let filter = Self.collectionsFilter(query: query, includeAdult: includeAdult)
 
         struct Response: Decodable {
             struct Page: Decodable { let totalCount: Int; let nodes: [CollectionNode] }

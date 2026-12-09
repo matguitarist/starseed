@@ -8170,6 +8170,108 @@
         }
       }
     },
+    "Browse Nexus and Collections leave out what Nexus marks as adult content unless this is on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne diese Option blenden Nexus durchsuchen und Sammlungen Inhalte aus, die Nexus als Inhalte für Erwachsene markiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está desactivado, Explorar Nexus y Colecciones ocultan el contenido que Nexus marca para adultos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans cette option, Parcourir Nexus et Collections masquent ce que Nexus classe comme contenu pour adultes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem esta opção, Explorar o Nexus e Coleções ocultam o que o Nexus marca como conteúdo adulto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未开启此选项时，“浏览 Nexus”和“合集”会隐藏 Nexus 标记为成人内容的项目。"
+          }
+        }
+      }
+    },
+    "Browsing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exploración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigation"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浏览"
+          }
+        }
+      }
+    },
+    "Show adult mods and collections" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mods und Sammlungen für Erwachsene anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar mods y colecciones para adultos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les mods et collections pour adultes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar mods e coleções para adultos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示成人 Mod 和合集"
+          }
+        }
+      }
+    },
     "Browse Nexus" : {
       "localizations" : {
         "de" : {

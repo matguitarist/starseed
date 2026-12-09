@@ -11,10 +11,12 @@ struct BrowseView: View {
     @State private var totalCount = 0
     @State private var isLoading = false
     @State private var error: String?
+    @AppStorage(Preferences.showAdultContent) private var showAdultContent = false
 
     private struct SearchKey: Equatable {
         let query: String
         let sort: NexusSort
+        let includeAdult: Bool
     }
 
     var body: some View {
@@ -59,7 +61,7 @@ struct BrowseView: View {
                 try? await Task.sleep(for: .milliseconds(450))
                 if !Task.isCancelled, NexusClient.modID(fromLinkOrNumber: query) == nil { submittedQuery = query }
             }
-            .task(id: SearchKey(query: submittedQuery, sort: sort)) {
+            .task(id: SearchKey(query: submittedQuery, sort: sort, includeAdult: showAdultContent)) {
                 await load(reset: true)
             }
     }
@@ -110,6 +112,7 @@ struct BrowseView: View {
             let page = try await model.nexusClient.searchMods(
                 query: submittedQuery,
                 sort: sort,
+                includeAdult: showAdultContent,
                 offset: reset ? 0 : results.count
             )
             guard !Task.isCancelled else { return }

@@ -277,12 +277,12 @@ extension NexusClient {
         let author = segments[0]
         let name = SaveAnalyzer.modName(fromUniqueID: id)
 
-        let byUploader = try await searchMods(query: "", sort: .endorsements, count: 50, uploader: author)
+        let byUploader = try await searchMods(query: "", sort: .endorsements, includeAdult: true, count: 50, uploader: author)
         if let mod = byUploader.mods.first(where: { SaveAnalyzer.wordsMatch(name, $0.name) }) {
             return ModMatch(modID: mod.modId, name: mod.name, author: mod.author, confidence: .byAuthor, matchedTerm: name)
         }
 
-        let byName = try await searchMods(query: name, sort: .endorsements, count: 10)
+        let byName = try await searchMods(query: name, sort: .endorsements, includeAdult: true, count: 10)
         if let mod = byName.mods.first(where: {
             !$0.isLikelyTranslation && SaveAnalyzer.wordsMatch(name, $0.name) && SaveAnalyzer.authorMatches(author, $0.author)
         }) {
@@ -295,7 +295,7 @@ extension NexusClient {
     /// name, then its NPC names, skipping translations and partial-word hits.
     public func likelyMod(for group: MissingContentGroup) async throws -> ModMatch? {
         for term in group.searchTerms {
-            let page = try await searchMods(query: term, sort: .endorsements, count: 10)
+            let page = try await searchMods(query: term, sort: .endorsements, includeAdult: true, count: 10)
             if let mod = page.mods.first(where: { !$0.isLikelyTranslation && SaveAnalyzer.wordsMatch(term, $0.name) }) {
                 return ModMatch(modID: mod.modId, name: mod.name, author: mod.author, confidence: .byName, matchedTerm: term)
             }

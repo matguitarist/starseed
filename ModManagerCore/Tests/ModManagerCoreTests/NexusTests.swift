@@ -302,6 +302,24 @@ struct LiveCollectionTests {
     }
 }
 
+@Suite struct NexusFilterTests {
+    @Test func adultContentLeftOutByDefault() {
+        let mods = NexusClient.modsFilter(query: "", includeAdult: false)
+        let collections = NexusClient.collectionsFilter(query: "", includeAdult: false)
+        #expect(mods["adultContent"] != nil)
+        #expect(collections["adultContent"] != nil)
+    }
+
+    @Test func adultContentIncludedWhenAsked() {
+        let mods = NexusClient.modsFilter(query: " portrait ", includeAdult: true)
+        let collections = NexusClient.collectionsFilter(query: "", includeAdult: true)
+        #expect(mods["adultContent"] == nil)
+        #expect(collections["adultContent"] == nil)
+        #expect(collections["gameDomain"] != nil)
+        #expect((mods["name"] as? [[String: String]])?.first?["value"] == "portrait")
+    }
+}
+
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["LIVE_API_TESTS"] == "1"))
 struct LiveBatchModTests {
     @Test func looksUpSeveralModsAtOnce() async throws {

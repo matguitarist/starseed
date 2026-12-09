@@ -13,6 +13,7 @@ enum Preferences {
     static let backupBeforePlay = "backupBeforePlay"        // default on
     static let reportAfterPlaying = "reportAfterPlaying"    // default on
     static let showModPictures = "showModPictures"          // default on
+    static let showAdultContent = "showAdultContent"        // default off: Nexus mods and collections marked adult
     static let activeProfile = "activeProfile"              // name of the profile in use
     static let profileCollections = "profileCollections"    // profile name -> Nexus collection it came from
     static let showProfileModsOnly = "showProfileModsOnly"  // Installed list: hide mods outside the profile

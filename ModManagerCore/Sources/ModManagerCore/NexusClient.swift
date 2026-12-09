@@ -209,17 +209,10 @@ public struct NexusClient: Sendable {
         public let totalCount: Int
     }
 
-    public func searchMods(
-        query: String,
-        sort: NexusSort,
-        offset: Int = 0,
-        count: Int = 30,
-        uploader: String? = nil
-    ) async throws -> SearchPage {
-        var filter: [String: Any] = [
-            "gameDomainName": [["value": Self.gameDomain, "op": "EQUALS"]],
-            "adultContent": [["value": false, "op": "EQUALS"]],
-        ]
+    /// The search filter for mods: Stardew Valley only, adult mods left out unless `includeAdult`.
+    static func modsFilter(query: String, includeAdult: Bool, uploader: String? = nil) -> [String: Any] {
+        var filter: [String: Any] = ["gameDomainName": [["value": gameDomain, "op": "EQUALS"]]]
+        if !includeAdult { filter["adultContent"] = [["value": false, "op": "EQUALS"]] }
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty {
             filter["name"] = [["value": trimmed, "op": "WILDCARD"]]
@@ -227,6 +220,18 @@ public struct NexusClient: Sendable {
         if let uploader {
             filter["uploader"] = [["value": uploader, "op": "EQUALS"]]
         }
+        return filter
+    }
+
+    public func searchMods(
+        query: String,
+        sort: NexusSort,
+        includeAdult: Bool = false,
+        offset: Int = 0,
+        count: Int = 30,
+        uploader: String? = nil
+    ) async throws -> SearchPage {
+        let filter = Self.modsFilter(query: query, includeAdult: includeAdult, uploader: uploader)
         let direction = sort == .name ? "ASC" : "DESC"
 
         struct Response: Decodable {
