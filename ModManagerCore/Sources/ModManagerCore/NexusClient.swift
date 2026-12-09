@@ -10,6 +10,7 @@
 // https://help.nexusmods.com/article/114-api-acceptable-use-policy
 
 import Foundation
+import NexusKit
 
 public struct NexusMod: Identifiable, Hashable, Sendable, Decodable {
     public let modId: Int
@@ -211,16 +212,7 @@ public struct NexusClient: Sendable {
 
     /// The search filter for mods: Stardew Valley only, adult mods left out unless `includeAdult`.
     static func modsFilter(query: String, includeAdult: Bool, uploader: String? = nil) -> [String: Any] {
-        var filter: [String: Any] = ["gameDomainName": [["value": gameDomain, "op": "EQUALS"]]]
-        if !includeAdult { filter["adultContent"] = [["value": false, "op": "EQUALS"]] }
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty {
-            filter["name"] = [["value": trimmed, "op": "WILDCARD"]]
-        }
-        if let uploader {
-            filter["uploader"] = [["value": uploader, "op": "EQUALS"]]
-        }
-        return filter
+        NexusKit.NexusClient.modsFilter(gameDomain: gameDomain, query: query, includeAdult: includeAdult, uploader: uploader)
     }
 
     public func searchMods(

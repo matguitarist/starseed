@@ -2,6 +2,7 @@
 // Browsing and reading a collection's file list use the public GraphQL API.
 
 import Foundation
+import NexusKit
 
 public struct NexusCollection: Identifiable, Hashable, Sendable {
     public let slug: String
@@ -118,13 +119,7 @@ extension NexusClient {
 
     /// The search filter for collections: Stardew Valley only, adult collections left out unless `includeAdult`.
     static func collectionsFilter(query: String, includeAdult: Bool) -> [String: Any] {
-        var filter: [String: Any] = ["gameDomain": [["value": gameDomain, "op": "EQUALS"]]]
-        if !includeAdult { filter["adultContent"] = [["value": false, "op": "EQUALS"]] }
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty {
-            filter["generalSearch"] = [["value": trimmed, "op": "WILDCARD"]]
-        }
-        return filter
+        NexusKit.NexusClient.collectionsFilter(gameDomain: gameDomain, query: query, includeAdult: includeAdult)
     }
 
     public func searchCollections(

@@ -1,5 +1,6 @@
 import AppKit
 import ModManagerCore
+import NexusKitUI
 import SwiftUI
 
 struct SettingsView: View {
@@ -262,7 +263,7 @@ private struct NexusSettings: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Needed to download mods. Sign in to Nexus, open your account's API Keys page, and copy the “Personal API Key” at the bottom. It's stored in your Keychain.")
                         .foregroundStyle(.secondary)
-                    Link("Open the Nexus API Keys page…", destination: NexusClient.apiKeyPageURL)
+                    Link("Open the Nexus API Keys page…", destination: NexusKit.NexusClient.apiKeyPageURL)
                         .foregroundStyle(.tint)
                 }
                 .font(.caption)
@@ -278,44 +279,17 @@ private struct NexusSettings: View {
                             Text("Sign in once in the app's Nexus browser (the login is remembered). After that, each mod is one click on **Slow download** and installs automatically.")
                                 .foregroundStyle(.secondary)
                             Button("Sign In to Nexus…") {
-                                model.openInBrowser(NexusClient.signInURL)
+                                model.openInBrowser(NexusKit.NexusClient.signInURL)
                             }
                         }
                     }
                 }
             }
 
-            Section {
-                if isDefaultHandler {
-                    Label("This app opens Nexus “Mod Manager Download” links.", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                } else {
-                    HStack {
-                        Text("Another app (or none) opens Nexus “Mod Manager Download” links.")
-                        Spacer()
-                        Button("Use This App") { Task { await makeDefaultHandler() } }
-                    }
-                }
-            } header: {
-                Text("Mod Manager Downloads")
-            } footer: {
-                Text("Links in this app open in its own Nexus browser, which catches these downloads itself. Making this app the default also catches “Mod Manager Download” clicks in Safari or Chrome.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                Toggle("Show adult mods and collections", isOn: $showAdultContent)
-            } header: {
-                Text("Browsing")
-            } footer: {
-                Text("Browse Nexus and Collections leave out what Nexus marks as adult content unless this is on.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            NexusDefaultHandlerSection(game: .stardewValley)
+            NexusBrowsingSection(showAdultContent: $showAdultContent)
         }
         .formStyle(.grouped)
-        .onAppear(perform: refreshHandlerStatus)
     }
 
     private var accountStatus: some View {
