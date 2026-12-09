@@ -56,21 +56,8 @@ public enum CollectionSort: String, CaseIterable, Sendable {
 }
 
 /// nxm://stardewvalley/collections/{slug}/revisions/{n} — Nexus's
-/// "Add to Vortex" / mod-manager link for a collection.
-public struct NXMCollectionLink: Sendable, Equatable {
-    public let gameDomain: String
-    public let slug: String
-    public let revision: Int?
-
-    public init?(url: URL) {
-        guard url.scheme?.lowercased() == "nxm", let host = url.host() else { return nil }
-        let parts = url.path().split(separator: "/").map(String.init)
-        guard parts.count >= 2, parts[0] == "collections" else { return nil }
-        gameDomain = host.lowercased()
-        slug = parts[1]
-        revision = parts.count >= 4 && parts[2] == "revisions" ? Int(parts[3]) : nil
-    }
-}
+/// "Add to Vortex" / mod-manager link for a collection (from NexusKit).
+public typealias NXMCollectionLink = NexusKit.NXMCollectionLink
 
 // MARK: - API
 

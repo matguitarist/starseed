@@ -32,7 +32,7 @@
 		7FC9C92FCE9783FBAC90971B /* CollectionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 667A44B25AC6FAF1BBC3B154 /* CollectionSheet.swift */; };
 		815275C41A1B0D3D66E3D939 /* BisectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B795C47ECDFF10A726ECFDA0 /* BisectView.swift */; };
 		83DBEE9ADE054FD4602C08E9 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 30BED49D3DBAFED1FF27A1DA /* AppIcon.icon */; };
-		8448AEA051DC8EB88681DC23 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC9EBD9F28B49969A6D335D /* Sparkle */; };
+		8448AEA051DC8EB88681DC23 /* AppShellUpdates in Frameworks */ = {isa = PBXBuildFile; productRef = 96EEB56248D16D7E6EEC60CE /* AppShellUpdates */; };
 		86E760399E956750A10DC986 /* NexusKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = D689BBB26D37AA1A3DF39F67 /* NexusKitUI */; };
 		92BF6C1C464C2C813B8FE030 /* InstalledView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B72EE4ABCABDFF5EEC268D /* InstalledView.swift */; };
 		95C0C9AEA819D620A641CD00 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5CEAACA199435D4A4282751F /* Localizable.xcstrings */; };
@@ -60,7 +60,6 @@
 		E6B80B50242E1E544D1B4E7A /* ChangelogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B138698F0E21A1D71717833 /* ChangelogView.swift */; };
 		EDBD7163E8C1DA0FBD98BEA5 /* CollectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EE5DC0AC7558CFA59728A2D /* CollectionsView.swift */; };
 		FE0EA8154E67376D886D5786 /* PageTips.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC0C436DCAE55DF1CC0BC332 /* PageTips.swift */; };
-		FFE2795999525A669CAF3DCD /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1DF3E623C48D20A3DA9F99 /* AppUpdater.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -69,7 +68,6 @@
 		069446A1405624737E5016E5 /* AppMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMenus.swift; sourceTree = "<group>"; };
 		0825B0DCF8C284030913ADCA /* UnusedRequirementsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnusedRequirementsSheet.swift; sourceTree = "<group>"; };
 		08DF86F9A956E9A59F63C73C /* Downloads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downloads.swift; sourceTree = "<group>"; };
-		0D1DF3E623C48D20A3DA9F99 /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
 		20A51E6BD6FC074BC41A3353 /* AppModel+Profiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Profiles.swift"; sourceTree = "<group>"; };
 		23980B79DD8EC7F29D835276 /* SetupAssistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupAssistant.swift; sourceTree = "<group>"; };
 		2521CC450C378D7A7830C95E /* NexusModSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NexusModSheet.swift; sourceTree = "<group>"; };
@@ -128,7 +126,7 @@
 				E03D5AF206534C6ADEA0F7B2 /* FileKit in Frameworks */,
 				15DD26CE61F853880AD86C69 /* SteamKit in Frameworks */,
 				86E760399E956750A10DC986 /* NexusKitUI in Frameworks */,
-				8448AEA051DC8EB88681DC23 /* Sparkle in Frameworks */,
+				8448AEA051DC8EB88681DC23 /* AppShellUpdates in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -168,7 +166,6 @@
 				B30552591D88F603A6043CFE /* AppModel+Saves.swift */,
 				003897CE6E3EAFEE4E8ED9B8 /* AppModel+Updates.swift */,
 				E1D257F10B4C9483D2A26D32 /* AppModelEnvironment.swift */,
-				0D1DF3E623C48D20A3DA9F99 /* AppUpdater.swift */,
 				BD2E122C00662959EB64731C /* Assets.xcassets */,
 				FDECCC4ACFA28805A28AD469 /* Background.swift */,
 				B795C47ECDFF10A726ECFDA0 /* BisectView.swift */,
@@ -239,7 +236,7 @@
 				EBECB0EA622994DA5445DFD7 /* FileKit */,
 				06B76A3CB1BA533D0E76E589 /* SteamKit */,
 				D689BBB26D37AA1A3DF39F67 /* NexusKitUI */,
-				9BC9EBD9F28B49969A6D335D /* Sparkle */,
+				96EEB56248D16D7E6EEC60CE /* AppShellUpdates */,
 			);
 			productName = StardewModManager;
 			productReference = 466DFE1F2D8B06DF05695D18 /* StardewModManager.app */;
@@ -274,10 +271,10 @@
 			mainGroup = 9FDC79F8A3249922785C0454;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				C96B18AE886C782248B462FD /* XCRemoteSwiftPackageReference "AppShellKit" */,
 				D6C29CC78843DE1DF22FF4AD /* XCRemoteSwiftPackageReference "FileKit" */,
 				92CC38ECCBBA83240860A427 /* XCRemoteSwiftPackageReference "LogKit" */,
 				C41B48E05EAF5C4BDE0449B1 /* XCRemoteSwiftPackageReference "NexusKit" */,
-				2DF448B9CF2E098DE27DB586 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				D1407FC8BDF46CDDBE2D3557 /* XCRemoteSwiftPackageReference "SteamKit" */,
 				97D190738D8CEA28B281FAE7 /* XCLocalSwiftPackageReference "ModManagerCore" */,
 			);
@@ -322,7 +319,6 @@
 				E6380C968EC4F20DC698F256 /* AppModel+Updates.swift in Sources */,
 				171A4655CDBAAB5AD7F35469 /* AppModel.swift in Sources */,
 				C5881F7B25C85A5AC3105737 /* AppModelEnvironment.swift in Sources */,
-				FFE2795999525A669CAF3DCD /* AppUpdater.swift in Sources */,
 				1F50529705F42A85F37609DD /* Background.swift in Sources */,
 				815275C41A1B0D3D66E3D939 /* BisectView.swift in Sources */,
 				662EF595FD51F27BFA8675E0 /* BrowseView.swift in Sources */,
@@ -564,14 +560,6 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		2DF448B9CF2E098DE27DB586 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sparkle-project/Sparkle";
-			requirement = {
-				kind = exactVersion;
-				version = 2.10.0;
-			};
-		};
 		92CC38ECCBBA83240860A427 /* XCRemoteSwiftPackageReference "LogKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/matguitarist/LogKit";
@@ -585,7 +573,15 @@
 			repositoryURL = "https://github.com/matguitarist/NexusKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.1.2;
+				minimumVersion = 0.2.0;
+			};
+		};
+		C96B18AE886C782248B462FD /* XCRemoteSwiftPackageReference "AppShellKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/matguitarist/AppShellKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.2.0;
 			};
 		};
 		D1407FC8BDF46CDDBE2D3557 /* XCRemoteSwiftPackageReference "SteamKit" */ = {
@@ -616,10 +612,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = ModManagerCore;
 		};
-		9BC9EBD9F28B49969A6D335D /* Sparkle */ = {
+		96EEB56248D16D7E6EEC60CE /* AppShellUpdates */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 2DF448B9CF2E098DE27DB586 /* XCRemoteSwiftPackageReference "Sparkle" */;
-			productName = Sparkle;
+			package = C96B18AE886C782248B462FD /* XCRemoteSwiftPackageReference "AppShellKit" */;
+			productName = AppShellUpdates;
 		};
 		A63D39DCDFD7F166A097F6D0 /* LogKitUI */ = {
 			isa = XCSwiftPackageProductDependency;

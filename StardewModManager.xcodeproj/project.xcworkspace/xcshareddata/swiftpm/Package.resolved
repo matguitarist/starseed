@@ -1,6 +1,15 @@
 {
-  "originHash" : "09195cc007e6a4baa96a3fd3289086f9a8a36493178741526ea01cd553740275",
+  "originHash" : "095311f57fd8d3bd8b32e8711eb4634d0cb16293105c12816c571a3fed58316c",
   "pins" : [
+    {
+      "identity" : "appshellkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/AppShellKit",
+      "state" : {
+        "revision" : "9c7a27316a28709480ed8ee8f99451c5001b27a0",
+        "version" : "0.2.0"
+      }
+    },
     {
       "identity" : "archivekit",
       "kind" : "remoteSourceControl",
@@ -42,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/NexusKit",
       "state" : {
-        "revision" : "87208504a8757421cb53ce15dba2413447cadf20",
-        "version" : "0.1.2"
+        "revision" : "dc8871e1fb0b36d19aca49c79b23d51113446d66",
+        "version" : "0.2.0"
       }
     },
     {
@@ -60,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sparkle-project/Sparkle",
       "state" : {
-        "revision" : "eef1a539a373c1f1a320624b1130fc5de7b2e100",
-        "version" : "2.10.0"
+        "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
+        "version" : "2.10.1"
       }
     },
     {

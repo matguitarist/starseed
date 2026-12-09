@@ -35,11 +35,11 @@ packages:
   # Shared Nexus Mods client and in-app browser UI.
   NexusKit:
     url: https://github.com/matguitarist/NexusKit
-    from: 0.1.2
-  # Self-updates for the app (see "Releasing updates" in the README).
-  Sparkle:
-    url: https://github.com/sparkle-project/Sparkle
-    exactVersion: 2.10.0
+    from: 0.2.0
+  # Self-updates (Sparkle) and shared app shell.
+  AppShellKit:
+    url: https://github.com/matguitarist/AppShellKit
+    from: 0.2.0
 targets:
   StardewModManager:
     type: application
@@ -58,7 +58,8 @@ targets:
       - package: SteamKit
       - package: NexusKit
         product: NexusKitUI
-      - package: Sparkle
+      - package: AppShellKit
+        product: AppShellUpdates
     # A locally ("ad-hoc") signed app with the hardened runtime can't load
     # separately signed frameworks (Sparkle) without this.
     entitlements:

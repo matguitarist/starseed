@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import ModManagerCore
 import NexusKitUI
 import SwiftUI
@@ -212,7 +213,7 @@ private struct UpdatesSettings: View {
                 }
             }
             Section {
-                if AppUpdater.shared.isConfigured {
+                if AppUpdater.shared.isAvailable {
                     Toggle("Check for new versions of Starseed", isOn: Binding(
                         get: { AppUpdater.shared.automaticallyChecks },
                         set: { AppUpdater.shared.automaticallyChecks = $0 }
@@ -221,7 +222,7 @@ private struct UpdatesSettings: View {
                 LabeledContent("Version") {
                     HStack {
                         Text(verbatim: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
-                        if AppUpdater.shared.isConfigured {
+                        if AppUpdater.shared.isAvailable {
                             Button("Check Now") { AppUpdater.shared.checkForUpdates() }
                         }
                     }

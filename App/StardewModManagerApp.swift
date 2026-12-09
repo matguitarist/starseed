@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import ModManagerCore
 import SwiftUI
 import UserNotifications
@@ -67,7 +68,7 @@ struct StardewModManagerApp: App {
         .defaultSize(width: 1240, height: 760)
         .commands {
             StandardCommands(app: "Starseed", repository: "matguitarist/starseed",
-                             updates: AppUpdates(isAvailable: appUpdater.isConfigured) { appUpdater.checkForUpdates() },
+                             updates: AppUpdates(isAvailable: appUpdater.canCheckForUpdates) { appUpdater.checkForUpdates() },
                              about: { AboutPanel.show(StarseedAbout.credits) },
                              help: .window(HelpView.windowID)) {
                 HelpCommands(model: model)
