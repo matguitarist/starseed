@@ -7,8 +7,10 @@ enum Keychain {
     private static let store = FileKit.Keychain(service: "local.stardew-mod-manager.nexus", label: "Starseed – Nexus Mods API key")
     private static let account = "api-key"
 
-    static func readNexusAPIKey() -> String? {
-        store.string(for: account)
+    /// Nil only when no key was saved. A locked Keychain or a cancelled
+    /// prompt throws, so the app doesn't treat a saved key as missing.
+    static func readNexusAPIKey() throws -> String? {
+        try store.readString(for: account)
     }
 
     static func saveNexusAPIKey(_ key: String) throws {

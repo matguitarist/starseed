@@ -286,8 +286,13 @@ final class AppModel {
         Task { await loadLogConflicts() }
         nexusAccount = .checking
         Task {
-            nexusAPIKey = await Task.detached { Keychain.readNexusAPIKey() }.value
-            await validateNexusKey()
+            do {
+                nexusAPIKey = try await Task.detached { try Keychain.readNexusAPIKey() }.value
+                await validateNexusKey()
+            } catch {
+                // Locked Keychain or a refused prompt: the key is still there.
+                nexusAccount = .invalid(error.localizedDescription)
+            }
         }
     }
 
