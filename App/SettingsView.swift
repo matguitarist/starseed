@@ -416,8 +416,17 @@ struct AppLanguage: Hashable {
     static func relaunch() {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
-            DispatchQueue.main.async { NSApp.terminate(nil) }
+        // Quit only once the new copy is open: if macOS refuses to open it
+        // (moved, translocated, quarantined), keep running and say why.
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            let message = error.map { $0 as NSError }
+            DispatchQueue.main.async {
+                if let message {
+                    NSAlert(error: message).runModal()
+                } else {
+                    NSApp.terminate(nil)
+                }
+            }
         }
     }
 }
