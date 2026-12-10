@@ -15,10 +15,11 @@ public struct SteamGameState: Sendable, Equatable {
         self.updatePending = updatePending
     }
 
-    /// Reads the manifest for a game folder inside a Steam library
+    /// Reads the manifest for a game folder inside one of Steam's libraries
     /// (".../steamapps/common/Stardew Valley/Contents/MacOS"). Nil when the
-    /// game isn't installed through Steam.
-    public static func read(gameFolder: URL) -> SteamGameState? {
-        Steam.app(containing: gameFolder).map { SteamGameState(buildID: $0.buildID, updatePending: $0.isUpdatePending) }
+    /// game isn't installed through that Steam (a copy in a library Steam
+    /// doesn't list says nothing about Steam's updates).
+    public static func read(gameFolder: URL, steam: Steam = Steam()) -> SteamGameState? {
+        steam.app(containing: gameFolder).map { SteamGameState(buildID: $0.buildID, updatePending: $0.isUpdatePending) }
     }
 }
