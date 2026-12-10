@@ -257,6 +257,9 @@ public struct ModManager: Sendable {
             }
         } catch ArchiveError.unsafeEntry(let name) {
             throw ModManagerError(archive: ArchiveError.unsafeEntry(name))
+        } catch let error as ArchiveError where error.isMissingTool {
+            // tar can't open this format: the archive may be fine.
+            throw ModManagerError(archive: error)
         } catch {
             throw ModManagerError("\(archiveName) is not a valid archive (or is damaged).")
         }

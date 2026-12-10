@@ -67,7 +67,9 @@ public struct SaveBackupStore: Sendable {
     }
 
     static func inspect(_ zip: URL, isSMAPIBackup: Bool) async -> SaveBackup? {
-        guard let entries = try? Zip.entries(zip) else { return nil }
+        // Opened once: the directory is read once for every save inside.
+        guard let opened = try? Zip.open(zip) else { return nil }
+        let entries = opened.entries
         // Top-level folders that contain a SaveGameInfo are saves.
         var ids: [String] = []
         for entry in entries {
@@ -80,7 +82,8 @@ public struct SaveBackupStore: Sendable {
 
         var names: [String: String] = [:]
         for id in ids {
-            if let data = try? await Zip.read("\(id)/SaveGameInfo", from: zip, limit: 16 << 20) {
+            if let entry = opened.entry(named: "\(id)/SaveGameInfo"),
+               let data = try? await opened.read(entry, limit: 16 << 20) {
                 let info = String(decoding: data, as: UTF8.self)
                 let farm = info.xmlTag("farmName").map { "\($0) Farm" } ?? id
                 var name = info.xmlTag("name").map { "\(farm) (\($0))" } ?? farm
@@ -184,6 +187,12 @@ extension ModManagerError {
         default:
             self.init(verbatim: error.localizedDescription)
         }
+    }
+}
+
+extension ArchiveError {
+    var isMissingTool: Bool {
+        if case .missingTool = self { true } else { false }
     }
 }
 
