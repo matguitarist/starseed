@@ -1,13 +1,13 @@
 {
-  "originHash" : "0d2eb61f8a474bed40a794e6ebd5c798a8841b45aaf676e52faed5d201e59a73",
+  "originHash" : "541a32ad2504afff3cbe1a747fb735c9643fa55d0fe5570a5664213fde57552e",
   "pins" : [
     {
       "identity" : "archivekit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/ArchiveKit",
       "state" : {
-        "revision" : "62ccdcfe4ee4adfd050830037da69e72800638ec",
-        "version" : "0.2.0"
+        "revision" : "8470ef7f7238cc4f7ee124c4361b3734d7fd7453",
+        "version" : "0.3.1"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/DownloadKit",
       "state" : {
-        "revision" : "1bec6f0895d08698a27b515ecbacbfb0b4010e47",
-        "version" : "0.2.0"
+        "revision" : "6252c3a027de01eb07a0c13888a45eb05809159e",
+        "version" : "0.3.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/FileKit",
       "state" : {
-        "revision" : "ee1373e2d4c541ef5d556cff817a3aed4dd9ad3c",
-        "version" : "0.2.0"
+        "revision" : "a1d2ddaa4ab56289324d0982d44b2c85932fec96",
+        "version" : "0.3.0"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/LogKit",
       "state" : {
-        "revision" : "0f7ee59ae05dc81eed6bef56b4d910fd8b83e97f",
-        "version" : "0.6.0"
+        "revision" : "f4128898bb08cec6ad2e102c141073a4f17b61c1",
+        "version" : "0.7.0"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/ProcessKit",
       "state" : {
-        "revision" : "4664cb8f16dab9f2ccad228dccfad67b729b5d46",
-        "version" : "0.2.1"
+        "revision" : "2b02ec8881bfa9e9c2adda29c9d6131e970cb16d",
+        "version" : "0.3.0"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/SteamKit",
       "state" : {
-        "revision" : "84fe7c69356eb43e6d6ba87a7fe8357d4ca8d18d",
-        "version" : "0.1.0"
+        "revision" : "9769aa0b94ad27b0e7eeee883542dbf0fa11d4ad",
+        "version" : "0.2.0"
       }
     }
   ],

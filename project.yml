@@ -23,15 +23,15 @@ packages:
   # The log viewer the apps share (the SMAPI Log page).
   LogKit:
     url: https://github.com/matguitarist/LogKit
-    from: 0.6.0
+    from: 0.7.0
   # Folder sizes on the Storage page and the Nexus API key in the Keychain.
   FileKit:
     url: https://github.com/matguitarist/FileKit
-    from: 0.2.0
+    from: 0.3.0
   # Steam links that start the game or show its page in Steam.
   SteamKit:
     url: https://github.com/matguitarist/SteamKit
-    from: 0.1.0
+    from: 0.2.0
   # Shared Nexus Mods client and in-app browser UI.
   NexusKit:
     url: https://github.com/matguitarist/NexusKit
@@ -39,7 +39,7 @@ packages:
   # Self-updates (Sparkle) and shared app shell.
   AppShellKit:
     url: https://github.com/matguitarist/AppShellKit
-    from: 0.2.0
+    from: 0.4.0
 targets:
   StardewModManager:
     type: application

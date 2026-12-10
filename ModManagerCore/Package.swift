@@ -12,17 +12,17 @@ let package = Package(
     ],
     dependencies: [
         // SMAPI's log is parsed and shown with the log viewer the apps share.
-        .package(url: "https://github.com/matguitarist/LogKit", from: "0.6.0"),
+        .package(url: "https://github.com/matguitarist/LogKit", from: "0.7.0"),
         // Runs ditto, zip, tar and SMAPI's installer without blocking on a full pipe.
-        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.2.1"),
+        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.3.0"),
         // Mod archives and save backups: Zip Slip checks, nothing half-written.
-        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
         // Mod and SMAPI downloads that resume after a dropped connection; SMAPI's GitHub releases.
-        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.3.0"),
         // Folder sizes that count hard links once (the tests measure kept versions with it).
-        .package(url: "https://github.com/matguitarist/FileKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.3.0"),
         // Steam's libraries and the game's manifest (where it is, whether an update waits).
-        .package(url: "https://github.com/matguitarist/SteamKit", from: "0.1.0"),
+        .package(url: "https://github.com/matguitarist/SteamKit", from: "0.2.0"),
         // Shared Nexus Mods client and filter rules.
         .package(url: "https://github.com/matguitarist/NexusKit", from: "0.2.0"),
     ],
