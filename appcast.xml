@@ -3,6 +3,23 @@
     <channel>
         <title>Starseed</title>
         <item>
+            <title>2.10.1</title>
+            <pubDate>Thu, 10 Dec 2026 07:56:38 -0500</pubDate>
+            <sparkle:version>21</sparkle:version>
+            <sparkle:shortVersionString>2.10.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[## Clearer when something goes wrong
+
+- When the Keychain is locked, Starseed says so instead of showing Nexus Mods as not connected.
+- A mod archive macOS can't open now says why, instead of "not a valid archive".
+- Save backups list faster.
+- Restart Now after a language change no longer leaves you with no Starseed open: if macOS can't reopen it, Starseed keeps running and says why.
+- Steam's update state shows only for the copy of the game in Steam's own libraries.
+- The SMAPI Log viewer stays smooth while filtering and copies rows with Command-C, and archives, downloads and folder sizes get the shared kits' latest fixes.
+]]></description>
+            <enclosure url="https://github.com/matguitarist/starseed/releases/download/v2.10.1/Starseed-2.10.1.zip" length="10931511" type="application/octet-stream" sparkle:edSignature="6usnPOlB+8Pm7q4btt1ZWivuFIrF//NTRlaJoSSbpaxFZQqeWT12tB1f4ydR1hhBX0PcB+6fl3S8MY1v2yT1AA=="/>
+        </item>
+        <item>
             <title>2.10.0</title>
             <pubDate>Wed, 09 Dec 2026 16:32:47 -0500</pubDate>
             <sparkle:version>20</sparkle:version>
