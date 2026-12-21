@@ -27,7 +27,7 @@ packages:
   # Folder sizes on the Storage page and the Nexus API key in the Keychain.
   FileKit:
     url: https://github.com/matguitarist/FileKit
-    from: 0.3.0
+    from: 0.4.0
   # Steam links that start the game or show its page in Steam.
   SteamKit:
     url: https://github.com/matguitarist/SteamKit
