@@ -40,6 +40,10 @@ packages:
   AppShellKit:
     url: https://github.com/matguitarist/AppShellKit
     from: 0.4.1
+  # Mod pictures decoded off the main thread with a memory-capped cache.
+  PictureKit:
+    url: https://github.com/matguitarist/PictureKit
+    from: 0.4.0
 targets:
   StardewModManager:
     type: application
@@ -58,6 +62,8 @@ targets:
       - package: SteamKit
       - package: NexusKit
         product: NexusKitUI
+      - package: PictureKit
+        product: PictureKitUI
       - package: AppShellKit
         product: AppShellUpdates
     # A locally ("ad-hoc") signed app with the hardened runtime can't load

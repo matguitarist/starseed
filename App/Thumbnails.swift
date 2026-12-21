@@ -3,6 +3,7 @@
 
 import AppKit
 import ModManagerCore
+import PictureKitUI
 import SwiftUI
 
 extension AppModel {
@@ -19,26 +20,28 @@ extension AppModel {
     }
 }
 
-/// Decoded images by URL, so scrolling the list doesn't reload them.
+/// Decoded Nexus pictures kept in PictureCache (bounded memory, decoded at display size off the main thread).
 @MainActor
 final class ImageCache {
     static let shared = ImageCache()
-    private var images: [URL: NSImage] = [:]
-    private var loading: [URL: Task<NSImage?, Never>] = [:]
+    private var loading: [String: Task<CGImage?, Never>] = [:]
 
-    func cached(_ url: URL) -> NSImage? { images[url] }
+    func cached(_ url: URL, maxPixels: Int = 1024) -> CGImage? {
+        PictureCache.shared.cached(PictureSource(id: url.absoluteString) { _ in nil }, maxPixels: maxPixels)
+    }
 
-    func image(for url: URL) async -> NSImage? {
-        if let image = images[url] { return image }
-        if let task = loading[url] { return await task.value }
-        let task = Task<NSImage?, Never> {
+    func image(for url: URL, maxPixels: Int = 1024) async -> CGImage? {
+        if let hit = cached(url, maxPixels: maxPixels) { return hit }
+        let key = "\(PictureCache.step(maxPixels))|\(url.absoluteString)"
+        if let task = loading[key] { return await task.value }
+        let task = Task<CGImage?, Never> {
             guard let (data, _) = try? await URLSession.shared.data(from: url) else { return nil }
-            return NSImage(data: data)
+            let source = PictureSource.data(id: url.absoluteString) { data }
+            return await PictureCache.shared.image(source, maxPixels: maxPixels)
         }
-        loading[url] = task
+        loading[key] = task
         let image = await task.value
-        loading[url] = nil
-        if let image { images[url] = image }
+        loading[key] = nil
         return image
     }
 }
@@ -48,7 +51,7 @@ final class ImageCache {
 struct ModPicture: View {
     let url: URL?
     var cornerRadius: CGFloat = 4
-    @State private var image: NSImage?
+    @State private var image: CGImage?
 
     var body: some View {
         // An overlay takes the frame's size, so a wide picture is cropped
@@ -57,7 +60,7 @@ struct ModPicture: View {
             .fill(.quaternary.opacity(0.5))
             .overlay {
                 if let image {
-                    Image(nsImage: image)
+                    Image(decorative: image, scale: 1)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                 } else {
@@ -69,8 +72,8 @@ struct ModPicture: View {
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
         .task(id: url) {
             guard let url else { image = nil; return }
-            image = ImageCache.shared.cached(url)
-            if image == nil { image = await ImageCache.shared.image(for: url) }
+            image = ImageCache.shared.cached(url, maxPixels: 256)
+            if image == nil { image = await ImageCache.shared.image(for: url, maxPixels: 256) }
         }
     }
 }
@@ -94,22 +97,22 @@ struct ModHeaderPicture: View {
 struct ShapedPicture: View {
     let url: URL
     var cornerRadius: CGFloat = 8
-    @State private var image: NSImage?
+    @State private var image: CGImage?
 
     /// Tallest box for portrait pictures (width / height).
     private static let tallestAspect: CGFloat = 0.8
 
     var body: some View {
         Group {
-            if let image, image.size.width > 0, image.size.height > 0 {
-                let aspect = image.size.width / image.size.height
+            if let image, image.width > 0, image.height > 0 {
+                let aspect = CGFloat(image.width) / CGFloat(image.height)
                 ZStack {
-                    Image(nsImage: image)
+                    Image(decorative: image, scale: 1)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                         .blur(radius: 24)
                         .opacity(0.6)
-                    Image(nsImage: image)
+                    Image(decorative: image, scale: 1)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                 }
@@ -124,8 +127,8 @@ struct ShapedPicture: View {
             }
         }
         .task(id: url) {
-            image = ImageCache.shared.cached(url)
-            if image == nil { image = await ImageCache.shared.image(for: url) }
+            image = ImageCache.shared.cached(url, maxPixels: 1024)
+            if image == nil { image = await ImageCache.shared.image(for: url, maxPixels: 1024) }
         }
     }
 }
@@ -135,7 +138,7 @@ struct ShapedPicture: View {
 struct FittedPicture: View {
     let url: URL?
     var cornerRadius: CGFloat = 8
-    @State private var image: NSImage?
+    @State private var image: CGImage?
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius)
@@ -143,12 +146,12 @@ struct FittedPicture: View {
             .overlay {
                 if let image {
                     ZStack {
-                        Image(nsImage: image)
+                        Image(decorative: image, scale: 1)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
                             .blur(radius: 12)
                             .opacity(0.6)
-                        Image(nsImage: image)
+                        Image(decorative: image, scale: 1)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                     }
@@ -157,8 +160,8 @@ struct FittedPicture: View {
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
             .task(id: url) {
                 guard let url else { image = nil; return }
-                image = ImageCache.shared.cached(url)
-                if image == nil { image = await ImageCache.shared.image(for: url) }
+                image = ImageCache.shared.cached(url, maxPixels: 512)
+                if image == nil { image = await ImageCache.shared.image(for: url, maxPixels: 512) }
             }
     }
 }
