@@ -18,7 +18,7 @@ let package = Package(
         // Mod archives and save backups: Zip Slip checks, nothing half-written.
         .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
         // Mod and SMAPI downloads that resume after a dropped connection; SMAPI's GitHub releases.
-        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.3.0"),
+        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.4.0"),
         // Folder sizes that count hard links once (the tests measure kept versions with it).
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.4.0"),
         // Steam's libraries and the game's manifest (where it is, whether an update waits).
