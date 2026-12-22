@@ -1,5 +1,7 @@
 # Starseed
 
+> [Version française](README.fr.md)
+
 [![Tests](https://github.com/matguitarist/starseed/actions/workflows/tests.yml/badge.svg)](https://github.com/matguitarist/starseed/actions/workflows/tests.yml)
 
 *A mod manager for Stardew Valley on macOS.*
@@ -11,7 +13,7 @@ you play, and find out quickly what's wrong when the game misbehaves.
 **[Download Starseed for Mac](https://github.com/matguitarist/starseed/releases/latest/download/Starseed.dmg)**
 (macOS 14 Sonoma or later)
 
-![Starseed's Installed list showing the mods of a profile, with Stardew Valley Expanded's details](docs/screenshots/installed.png)
+![Starseed's Installed list showing the mods of a profile, with Stardew Valley Expanded's details](docs/screenshots/installed.webp)
 
 ## Install
 
@@ -49,7 +51,7 @@ everything else is explained in **Help → Starseed Help** (⌘?).
 App Store), installs SMAPI, picks the Mods folder and connects your Nexus
 account. A short tip on each page explains what it's for.
 
-![The setup assistant's welcome page](docs/screenshots/setup.png)
+![The setup assistant's welcome page](docs/screenshots/setup.webp)
 
 **Your mods at a glance.** Every mod in your Mods folder with its picture,
 version and status. Multi-part mods like Stardew Valley Expanded show as one
@@ -62,33 +64,33 @@ a big expansion run, a vanilla-plus farm, a collection. Switch from the
 profile menu and your mods follow; nothing is deleted. Each farm remembers the
 profile it's played with, and Play switches to it first.
 
-![The profile in use, made from a Nexus collection](docs/screenshots/profile.png)
+![The profile in use, made from a Nexus collection](docs/screenshots/profile.webp)
 
 **Find and install mods from Nexus.** Search or browse the most popular mods,
 see their requirements, and install them along with what they need. Mods you
 have in another profile say so, with a button to turn them on. Updates show up
 in the list; read what's new, then update one mod or all of them.
 
-![Browsing Stardew Valley mods on Nexus](docs/screenshots/browse.png)
+![Browsing Stardew Valley mods on Nexus](docs/screenshots/browse.webp)
 
 **Install whole collections.** Nexus collections (curated mod packs) install
 into their own profile, so they don't mix with your other mods, and mods you
 already have aren't downloaded again. Their optional mods stay one click away.
 
-![A Nexus collection, ready to install into its profile](docs/screenshots/collection.png)
+![A Nexus collection, ready to install into its profile](docs/screenshots/collection.webp)
 
 **When something breaks.** After you play, Starseed tells you if mods failed
 to load, had errors or conflicted, in plain words with a button to fix each
 one. The SMAPI log lists the mods that loaded. If the log doesn't say which
 mod is to blame, **Find a Broken Mod** narrows it down in a few launches.
 
-![The SMAPI log with the mods that loaded](docs/screenshots/log.png)
+![The SMAPI log with the mods that loaded](docs/screenshots/log.webp)
 
 **Keep your farms safe.** Saves are backed up before you play with changed
 mods, and earlier mod versions are kept so an update can be rolled back.
 Everything is explained in the built-in help.
 
-![Starseed's Help window](docs/screenshots/help.png)
+![Starseed's Help window](docs/screenshots/help.webp)
 
 ## Everything it does
 
