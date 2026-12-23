@@ -3,6 +3,17 @@
     <channel>
         <title>Starseed</title>
         <item>
+            <title>2.10.2</title>
+            <pubDate>Wed, 23 Dec 2026 10:30:27 -0500</pubDate>
+            <sparkle:version>22</sparkle:version>
+            <sparkle:shortVersionString>2.10.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Uses PictureKit's memory-capped PictureCache for Nexus mod thumbnails and simplified Keychain error reporting.
+- Updated NexusKit 0.3.0 (hardened browser download filename & URL scheme security, fixed 1.0 mod update detection & `[SMAPI]` markup, CDN mirrors, 429 retries) and all shared Mac kits.
+]]></description>
+            <enclosure url="https://github.com/matguitarist/starseed/releases/download/v2.10.2/Starseed-2.10.2.zip" length="12045918" type="application/octet-stream" sparkle:edSignature="xm2gATRoZ8X5f0SU1MAnvBF4Nz0gJ8gccIFDZhr4Ydzftway//ai5VIFQNe2/q7attDiQ64woeM2Pk1QoHZzCA=="/>
+        </item>
+        <item>
             <title>2.10.1</title>
             <pubDate>Thu, 10 Dec 2026 07:56:38 -0500</pubDate>
             <sparkle:version>21</sparkle:version>
