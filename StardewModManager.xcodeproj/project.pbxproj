@@ -569,7 +569,7 @@
 			repositoryURL = "https://github.com/matguitarist/PictureKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.4.0;
+				minimumVersion = 0.5.0;
 			};
 		};
 		92CC38ECCBBA83240860A427 /* XCRemoteSwiftPackageReference "LogKit" */ = {
@@ -577,7 +577,7 @@
 			repositoryURL = "https://github.com/matguitarist/LogKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.7.0;
+				minimumVersion = 0.8.0;
 			};
 		};
 		C41B48E05EAF5C4BDE0449B1 /* XCRemoteSwiftPackageReference "NexusKit" */ = {
@@ -585,7 +585,7 @@
 			repositoryURL = "https://github.com/matguitarist/NexusKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.0;
+				minimumVersion = 0.3.0;
 			};
 		};
 		C96B18AE886C782248B462FD /* XCRemoteSwiftPackageReference "AppShellKit" */ = {
@@ -593,7 +593,7 @@
 			repositoryURL = "https://github.com/matguitarist/AppShellKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.4.1;
+				minimumVersion = 0.5.0;
 			};
 		};
 		D1407FC8BDF46CDDBE2D3557 /* XCRemoteSwiftPackageReference "SteamKit" */ = {
@@ -601,7 +601,7 @@
 			repositoryURL = "https://github.com/matguitarist/SteamKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.0;
+				minimumVersion = 0.4.0;
 			};
 		};
 		D6C29CC78843DE1DF22FF4AD /* XCRemoteSwiftPackageReference "FileKit" */ = {
@@ -609,7 +609,7 @@
 			repositoryURL = "https://github.com/matguitarist/FileKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.4.0;
+				minimumVersion = 0.5.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
