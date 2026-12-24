@@ -3,6 +3,7 @@
 // or per file (GraphQL); many use only one of the two.
 
 import Foundation
+import NexusKit
 
 public struct ChangelogEntry: Hashable, Sendable {
     public let version: String
@@ -71,16 +72,9 @@ public enum Changelog {
         var text = line.replacingOccurrences(of: "<br />", with: " ")
             .replacingOccurrences(of: "<br/>", with: " ")
             .replacingOccurrences(of: "<br>", with: " ")
-        // Drop tags.
-        var out = ""
-        var inTag = false
-        for char in text {
-            if char == "<" { inTag = true } else if char == ">" && inTag { inTag = false } else if !inTag { out.append(char) }
-        }
-        text = out
-        for (entity, char) in [("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&#039;", "'"), ("&nbsp;", " ")] {
-            text = text.replacingOccurrences(of: entity, with: char)
-        }
+        // Drop tags ("<b>", "</b>"), not every "<": "damage < 5" is text.
+        text = text.replacing(/<\/?[A-Za-z][^<>]*>/, with: "")
+        text = text.strippingNexusMarkup  // BBCode and entities
         // "- Fixed X" / "* Fixed X": the UI draws its own bullets.
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         while let first = text.first, first == "-" || first == "*" || first == "•" {

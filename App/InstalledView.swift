@@ -7,7 +7,7 @@ extension ModStatus {
         switch self {
         case .enabled: .green
         case .disabled: .secondary
-        case .missingDependency, .needsNewerSMAPI: .orange
+        case .missingDependency, .needsNewerSMAPI, .outdatedDependency: .orange
         case .duplicate: .red
         case .missingManifest, .manifestError: .red
         }
@@ -355,9 +355,9 @@ struct ModRow: Identifiable {
 
     /// The most serious status among the parts.
     var status: ModStatus {
-        let order: [ModStatus] = [.missingManifest, .manifestError, .duplicate, .missingDependency, .needsNewerSMAPI, .enabled, .disabled]
+        let order: [ModStatus] = [.missingManifest, .manifestError, .duplicate, .missingDependency, .needsNewerSMAPI, .outdatedDependency, .enabled, .disabled]
         let statuses = Set(mods.map(\.status))
-        if isGroup, enabledState == .mixed, !statuses.contains(where: { order.firstIndex(of: $0)! < 5 }) { return .disabled }
+        if isGroup, enabledState == .mixed, !statuses.contains(where: { $0 != .enabled && $0 != .disabled }) { return .disabled }
         return order.first { statuses.contains($0) } ?? .enabled
     }
 

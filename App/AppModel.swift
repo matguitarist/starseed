@@ -213,6 +213,8 @@ final class AppModel {
     /// Multi-part groups by member mod ID, for `group(containing:)`.
     private(set) var groupByModID: [ModInfo.ID: ModGroup] = [:]
     private(set) var missingDependencies: [MissingDependency] = []
+    /// Requirements that are on but older than the mods using them need.
+    private(set) var outdatedDependencies: [OutdatedDependency] = []
     private(set) var duplicateGroups: [[ModInfo]] = []
 
     // MARK: Derived state
@@ -239,6 +241,7 @@ final class AppModel {
             for mod in group.mods { groupByModID[mod.id] = group }
         }
         missingDependencies = MissingDependency.find(in: mods)
+        outdatedDependencies = OutdatedDependency.find(in: mods)
         duplicateGroups = ModManager.duplicateGroups(in: mods)
         // The number of mod updates on the Dock icon, like next to the menu bar icon.
         let updateCount = modsWithUpdates.count
@@ -402,9 +405,7 @@ final class AppModel {
 
     /// A mod's path with the "disabled" dots removed: stays the same when it
     /// (or a folder it's in) is enabled or disabled.
-    static func stableKey(_ mod: ModInfo) -> String {
-        (mod.containerPath + [mod.folderName]).map { String($0.drop { $0 == "." }) }.joined(separator: "/")
-    }
+    static func stableKey(_ mod: ModInfo) -> String { mod.barePath }
 
     /// Enables/disables mods one by one. Enabling a mod inside a disabled
     /// folder renames that folder, which moves the other mods in it, so

@@ -1156,6 +1156,40 @@
         }
       }
     },
+    "Needs %@ or later; you have %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benötigt %1$@ oder neuer; du hast %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita la versión %1$@ o posterior; tienes la %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ ou ultérieure requise ; vous avez la %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisa da versão %1$@ ou mais recente; você tem a %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 %1$@ 或更高版本；当前为 %2$@"
+          }
+        }
+      }
+    },
     "No Mods to Check" : {
       "localizations" : {
         "de" : {
@@ -1254,6 +1288,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "报告问题…"
+          }
+        }
+      }
+    },
+    "Requirement too old" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voraussetzung zu alt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requisito demasiado antiguo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prérequis trop ancien"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requisito muito antigo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前置模组版本过旧"
           }
         }
       }
@@ -1496,6 +1564,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由于对应模组未安装，游戏从“%2$@”中丢弃了 %1$@。"
+          }
+        }
+      }
+    },
+    "Too old for the mods that need them" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu alt für die Mods, die sie brauchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiado antiguos para los mods que los necesitan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop anciens pour les mods qui en ont besoin"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigos demais para os mods que precisam deles"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本过旧，无法满足依赖它们的模组"
           }
         }
       }

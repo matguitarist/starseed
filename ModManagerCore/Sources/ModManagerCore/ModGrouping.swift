@@ -66,12 +66,16 @@ public enum ModGrouping {
             }
         }
 
+        // IDs leave out the "disabled" dots, so a group keeps its ID (and its
+        // selection and open state) when its parts are turned on or off.
+        let folders = Set(mods.compactMap(\.containerPath.first))
         let clusters = Dictionary(grouping: mods.indices, by: find)
         return clusters.values.map { indices in
             let members = indices.map { mods[$0] }.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
             if let folder = members.first?.containerPath.first, members.allSatisfy({ $0.containerPath.first == folder }) {
                 let name = String(folder.drop { $0 == "." })
-                return ModGroup(id: "folder:" + folder, name: name, mods: members, isFolder: true)
+                // "X" and ".X" side by side are two folders.
+                return ModGroup(id: "folder:" + (folders.contains(name) ? folder : name), name: name, mods: members, isFolder: true)
             }
             if members.count == 1 {
                 return ModGroup(id: members[0].id, name: members[0].displayName, mods: members, isFolder: false)
@@ -81,7 +85,7 @@ public enum ModGrouping {
             let names = members.map { strippedName($0.bareFolderName) }
             let readable = names.filter { $0.contains(" ") }
             let name = (readable.isEmpty ? names : readable).min { $0.count < $1.count } ?? members[0].displayName
-            return ModGroup(id: "group:" + members.map(\.id).sorted().joined(separator: "|"), name: name, mods: members, isFolder: false)
+            return ModGroup(id: "group:" + members.map(\.barePath).sorted().joined(separator: "|"), name: name, mods: members, isFolder: false)
         }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }

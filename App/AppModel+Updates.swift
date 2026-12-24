@@ -114,6 +114,7 @@ extension AppModel {
         // All would fetch and install the same file for each part.
         var seen = Set<String>()
         return mods
+            .filter { update(for: $0) != nil }  // before sorting: this runs on every redraw
             .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
             .filter { mod in
                 guard let update = update(for: mod) else { return false }
@@ -379,6 +380,12 @@ extension AppModel {
     /// Optional dependencies of a mod that aren't installed and enabled.
     func missingOptionalDependencies(for mod: ModInfo) -> [String] {
         mod.dependencies.filter { !$0.isRequired && !enabledIDs.contains($0.uniqueID.lowercased()) }.map(\.uniqueID)
+    }
+
+    /// Downloads the newest version of a requirement that's too old.
+    func updateRequirement(_ mod: ModInfo) {
+        guard let nexusID = nexusID(for: mod) else { return }
+        queueNexusInstalls([NexusInstallRequest(modID: nexusID, title: mod.displayName, version: update(for: mod)?.version)])
     }
 
     /// Installs mods by UniqueID (e.g. requirements SMAPI said were missing).

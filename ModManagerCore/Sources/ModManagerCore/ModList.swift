@@ -177,6 +177,15 @@ extension ModList {
         }
     }
 
+    /// Settings for mods that aren't installed yet, by lowercased UniqueID,
+    /// to apply when they are.
+    public func pendingSettings(installed: [ModInfo]) -> [String: String] {
+        let have = Set(installed.map { $0.uniqueID.lowercased() })
+        return Dictionary(mods.compactMap { entry in
+            have.contains(entry.id) ? nil : entry.settings.map { (entry.id, $0) }
+        }, uniquingKeysWith: { first, _ in first })
+    }
+
     public var settingsCount: Int { mods.filter { $0.settings != nil }.count }
 
     /// Writes settings to a mod's config.json, keeping the old file as
