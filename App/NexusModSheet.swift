@@ -33,13 +33,8 @@ struct NexusModSheet: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: 14) {
-            AsyncImage(url: mod?.pictureURL ?? mod?.thumbnailURL) { image in
-                image.resizable().aspectRatio(contentMode: .fill)
-            } placeholder: {
-                Rectangle().fill(.quaternary)
-            }
-            .frame(width: 176, height: 99)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            ModPicture(url: mod?.pictureURL ?? mod?.thumbnailURL, cornerRadius: 8, maxPixels: 512)
+                .frame(width: 176, height: 99)
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
@@ -52,7 +47,7 @@ struct NexusModSheet: View {
                     Text("by \(author)").foregroundStyle(.secondary)
                 }
                 if let summary = mod?.summary {
-                    Text(summary.strippingNexusMarkup)
+                    Text(summary.plainNexusText)
                         .font(.callout)
                         .lineLimit(3)
                         .textSelection(.enabled)
@@ -165,7 +160,7 @@ struct NexusModSheet: View {
                 Text(fileDetails(file))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                if let description = file.description?.strippingNexusMarkup, !description.isEmpty {
+                if let description = file.description?.plainNexusText, !description.isEmpty {
                     Text(description)
                         .font(.caption)
                         .foregroundStyle(.secondary)

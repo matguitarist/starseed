@@ -156,12 +156,12 @@ extension AppModel {
     /// Puts a profile named after the collection in use, with only the
     /// collection's installed mods (and SMAPI's own) on. Mods installed next
     /// are enabled, so they join it. An existing profile of that name keeps
-    /// its mods and gains the collection's.
-    func useCollectionProfile(_ revision: CollectionRevision, mods collectionMods: [CollectionMod]) {
-        guard !isGameRunning else {
-            return show("Stardew Valley Is Running", "Quit the game first: mods are only loaded when it starts.")
-        }
-        let name = revision.collection.name
+    /// its mods and gains the collection's. `profile` is the collection's
+    /// profile when it was renamed. Returns whether the profile is in use.
+    @discardableResult
+    func useCollectionProfile(_ revision: CollectionRevision, mods collectionMods: [CollectionMod], profile: String? = nil) -> Bool {
+        guard canChangeProfile() else { return false }
+        let name = profile ?? revision.collection.name
         let ids = ProfileRules.merged(profiles[name] ?? [],
                                       adding: ProfileRules.smapiBundled(mods.map(\.uniqueID)) + installedUniqueIDs(for: collectionMods))
         profiles[name] = ids
@@ -170,5 +170,6 @@ extension AppModel {
         persistProfiles()
         activeProfile = name
         applyEnabledSet(ids, title: String(localized: "profile “\(name)”"), undoable: false)
+        return true
     }
 }

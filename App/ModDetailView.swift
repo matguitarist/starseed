@@ -244,7 +244,7 @@ struct ModDetailView: View {
                                 .compactMap { $0 }.joined(separator: " · "))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                            if let description = file.description?.strippingNexusMarkup, !description.isEmpty {
+                            if let description = file.description?.plainNexusText, !description.isEmpty {
                                 Text(description).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                             }
                         }

@@ -47,8 +47,6 @@ struct StardewModManagerApp: App {
                 .frame(minWidth: 1080, minHeight: 560)
                 .task {
                     model.start()
-                    model.startBackgroundChecks()
-                    model.startWatchingGame()
                     appDelegate.openFromNotification = { [model] target in
                         switch target {
                         case "log": model.openLogFromNotification(crash: false)

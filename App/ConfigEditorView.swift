@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Form editor for a mod's config.json: switches for true/false, fields for
 /// numbers and text, nested sections for groups of settings. "Raw JSON"
-/// edits the file as text for anything the form can't express.
+/// edits the file as text (comments included) for anything the form can't
+/// express, or to repair a file that doesn't parse.
 struct ConfigEditorView: View {
     @Environment(\.dismiss) private var dismiss
     let mod: ModInfo
@@ -15,6 +16,7 @@ struct ConfigEditorView: View {
     @State private var loadError: String?
     @State private var rawMode = false
     @State private var rawText = ""
+    @State private var fileText = ""  // the file as it is on disk
     @State private var saveError: String?
 
     private var configURL: URL { mod.folderURL.appending(path: "config.json") }
@@ -27,14 +29,14 @@ struct ConfigEditorView: View {
                     Text("Changes apply the next time you start the game.").foregroundStyle(.secondary)
                 }
                 Spacer()
-                Picker("Mode", selection: $rawMode) {
+                Picker("Mode", selection: Binding(get: { rawMode }, set: { switchMode(toRaw: $0) })) {
                     Text("Form").tag(false)
                     Text("Raw JSON").tag(true)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .frame(width: 180)
-                .onChange(of: rawMode) { _, raw in switchMode(toRaw: raw) }
+                .disabled(loadError != nil)
             }
             .padding()
             Divider()
@@ -57,15 +59,16 @@ struct ConfigEditorView: View {
             HStack(spacing: 10) {
                 if let saveError {
                     Label(saveError, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).lineLimit(2)
-                } else if hadComments {
+                } else if hadComments, !rawMode {
                     Label("This file has comments; saving from the form removes them.", systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button("Open in Text Editor") { NSWorkspace.shared.open(configURL) }
                 Button("Revert") {
-                    if let original { value = original; rawText = ConfigJSON.serialize(original) }
+                    rawText = fileText
                     saveError = nil
+                    if let original { value = original } else { checkRawText() }
                 }
                 .disabled(!hasChanges)
                 Button("Cancel") { dismiss() }
@@ -83,45 +86,67 @@ struct ConfigEditorView: View {
     }
 
     private var hasChanges: Bool {
-        if rawMode { return rawText != original.map(ConfigJSON.serialize) }
-        return value != original
+        rawMode ? rawText != fileText : value != original
     }
 
     private func load() {
         do {
-            let parsed = try ConfigJSON.parse(Data(contentsOf: configURL))
+            fileText = try String(contentsOf: configURL, encoding: .utf8)
+        } catch {
+            loadError = error.localizedDescription
+            return
+        }
+        rawText = fileText
+        if let parsed = checkRawText() {
             original = parsed.value
             value = parsed.value
             hadComments = parsed.hadComments
-            rawText = ConfigJSON.serialize(parsed.value)
-        } catch {
-            loadError = error.localizedDescription
+        } else {
+            rawMode = true  // the form can't show it: repair it as text
         }
+    }
+
+    /// Parses the text, or says what's wrong with it.
+    @discardableResult
+    private func checkRawText() -> (value: JSONValue, hadComments: Bool)? {
+        do {
+            let parsed = try ConfigJSON.parse(Data(rawText.utf8))
+            saveError = nil
+            return parsed
+        } catch {
+            saveError = String(localized: "Fix the JSON first: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
+    /// The text for the form's values: as written when they're the same, so
+    /// comments stay.
+    private var textForValue: String {
+        if let written = try? ConfigJSON.parse(Data(rawText.utf8)).value, written == value { return rawText }
+        return ConfigJSON.serialize(value)
     }
 
     private func switchMode(toRaw raw: Bool) {
         if raw {
-            rawText = ConfigJSON.serialize(value)
-        } else {
-            do {
-                value = try ConfigJSON.parse(Data(rawText.utf8)).value
-                saveError = nil
-            } catch {
-                saveError = String(localized: "Fix the JSON first: \(error.localizedDescription)")
-                rawMode = true
-            }
+            rawText = textForValue
+            rawMode = true
+        } else if let parsed = checkRawText() {
+            value = parsed.value
+            hadComments = parsed.hadComments
+            rawMode = false
         }
     }
 
     private func save() {
         do {
-            let final = rawMode ? try ConfigJSON.parse(Data(rawText.utf8)).value : value
+            if rawMode, checkRawText() == nil { return }
+            let text = rawMode ? rawText : textForValue
             // Keep the previous file once, in case a setting breaks the mod.
             let backup = mod.folderURL.appending(path: "config.json.bak")
             if let previous = try? Data(contentsOf: configURL) {
                 try? previous.write(to: backup)
             }
-            try Data(ConfigJSON.serialize(final).utf8).write(to: configURL, options: .atomic)
+            try Data(text.utf8).write(to: configURL, options: .atomic)
             dismiss()
         } catch {
             saveError = error.localizedDescription

@@ -69,11 +69,7 @@ extension AppModel {
         if !needed.isEmpty, nexusAccount.user == nil {
             return show("Nexus API Key Needed", "Add your personal Nexus Mods API key in Settings → Nexus Mods to download mods.")
         }
-        if name == revision.collection.name {
-            useCollectionProfile(revision, mods: required)
-        } else {
-            profileCollections[name]?.revision = revision.revisionNumber
-        }
+        guard useCollectionProfile(revision, mods: required, profile: name) else { return }
         installCollection(needed)
     }
 

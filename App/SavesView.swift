@@ -208,7 +208,7 @@ private struct BackupsView: View {
                 }
             }
         }
-        .task { await reload() }
+        .task(id: model.backupsRevision) { await reload() }
         .confirmationDialog(
             restoreTitle,
             isPresented: Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } }),
@@ -461,15 +461,15 @@ private struct SaveAnalysisView: View {
 
     private func modRow(_ use: AppModel.SaveModUse) -> some View {
         HStack(spacing: 10) {
-            if let match = use.match, use.installed == nil {
+            if let match = use.match, installed(use) == nil {
                 checkbox(match.modID)
             }
-            statusIcon(installed: use.installed)
+            statusIcon(installed: installed(use))
             VStack(alignment: .leading, spacing: 1) {
-                Text(use.installed?.displayName ?? use.match?.name ?? use.uniqueID).font(.headline)
+                Text(installed(use)?.displayName ?? use.match?.name ?? use.uniqueID).font(.headline)
                 HStack(spacing: 6) {
                     Text(use.uniqueID)
-                    if let match = use.match, use.installed == nil {
+                    if let match = use.match, installed(use) == nil {
                         NexusIDLink(modID: match.modID)
                         ConfidenceBadge(confidence: match.confidence)
                     }
@@ -478,19 +478,19 @@ private struct SaveAnalysisView: View {
                 .foregroundStyle(.secondary)
             }
             Spacer()
-            if use.installed == nil {
+            if installed(use) == nil {
                 changeButton(rowID: "id:" + use.id, hasMatch: use.match != nil)
             }
-            trailing(installed: use.installed, match: use.match)
+            trailing(installed: installed(use), match: use.match)
         }
     }
 
     private func gapRow(_ gap: AppModel.SaveContentGap) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            if let match = gap.match, gap.installed == nil {
+            if let match = gap.match, installed(gap) == nil {
                 checkbox(match.modID)
             }
-            statusIcon(installed: gap.installed)
+            statusIcon(installed: installed(gap))
             VStack(alignment: .leading, spacing: 2) {
                 Text(gap.group.key).font(.headline)
                 Text(locationSummary(gap.group))
@@ -511,7 +511,7 @@ private struct SaveAnalysisView: View {
                 }
             }
             Spacer()
-            if gap.installed == nil {
+            if installed(gap) == nil {
                 changeButton(rowID: "gap:" + gap.id, hasMatch: gap.match != nil)
             }
             if gap.match == nil {
@@ -520,7 +520,7 @@ private struct SaveAnalysisView: View {
                     model.openInBrowser(URL(string: "https://www.nexusmods.com/games/stardewvalley/mods?keyword=\(query)")!)
                 }
             } else {
-                trailing(installed: gap.installed, match: gap.match)
+                trailing(installed: installed(gap), match: gap.match)
             }
         }
     }
@@ -627,11 +627,21 @@ private struct SaveAnalysisView: View {
 
     // MARK: Helpers
 
+    /// The mod as it is now: it may have been installed or turned on since the
+    /// save was analyzed.
+    private func installed(_ use: AppModel.SaveModUse) -> ModInfo? {
+        model.installedMod(uniqueID: use.uniqueID) ?? use.match.flatMap { model.installedMod(nexusID: $0.modID) }
+    }
+
+    private func installed(_ gap: AppModel.SaveContentGap) -> ModInfo? {
+        gap.match.flatMap { model.installedMod(nexusID: $0.modID) }
+    }
+
     /// Matched, not-installed mods across both sections (deduplicated).
     private func missingMatches(_ analysis: AppModel.SaveAnalysis) -> [ModMatch] {
         var seen = Set<Int>()
-        let fromIDs = analysis.mods.filter { $0.installed == nil }.compactMap(\.match)
-        let fromGaps = analysis.gaps.filter { $0.installed == nil }.compactMap(\.match)
+        let fromIDs = analysis.mods.filter { installed($0) == nil }.compactMap(\.match)
+        let fromGaps = analysis.gaps.filter { installed($0) == nil }.compactMap(\.match)
         return (fromIDs + fromGaps).filter { seen.insert($0.modID).inserted && !model.isInstalled(nexusID: $0.modID) }
     }
 

@@ -14,16 +14,36 @@ final class DownloadItem: Identifiable {
         case failed(String)
     }
 
+    /// Where a download comes from, to run it again after a failure.
+    struct Source: Sendable {
+        let modID: Int
+        let fileID: Int
+        let key: String?
+        let expires: String?
+        /// The profile the mod joins.
+        let profile: String?
+    }
+
     let id = UUID()
     var title: String
-    /// The Nexus mod being downloaded, to show progress on its row.
-    let modID: Int?
+    let source: Source?
     var progress = 0.0
     var state = State.waiting
+    @ObservationIgnored var task: Task<Void, Never>?
 
-    init(title: String, modID: Int? = nil) {
+    init(title: String, source: Source? = nil) {
         self.title = title
-        self.modID = modID
+        self.source = source
+    }
+
+    /// The Nexus mod being downloaded, to show progress on its row.
+    var modID: Int? { source?.modID }
+
+    /// Until it's being installed.
+    var canCancel: Bool { task != nil && (state == .waiting || state == .downloading) }
+
+    var canRetry: Bool {
+        if case .failed = state { source != nil } else { false }
     }
 
     var isFinished: Bool {
@@ -68,12 +88,36 @@ struct BrowserQueueItem: Identifiable, Equatable {
     let title: String
     let url: URL
     var modID: Int? = nil
+    var fileID: Int? = nil
+    /// The profile in use when it was queued.
+    var profile: String? = nil
 }
 
 struct DownloadRow: View {
+    @AppModelEnvironment private var model
     let item: DownloadItem
 
     var body: some View {
+        HStack(spacing: 6) {
+            status
+            if item.canCancel {
+                button("Stop Download", systemImage: "xmark.circle.fill") { model.cancel(item) }
+            } else if item.canRetry {
+                button("Try Again", systemImage: "arrow.clockwise.circle.fill") { model.start(item) }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func button(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(title, systemImage: systemImage, action: action)
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .foregroundStyle(.secondary)
+            .help(title)
+    }
+
+    private var status: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(item.title)
                 .lineLimit(1)
@@ -96,7 +140,7 @@ struct DownloadRow: View {
                     .help(message)
             }
         }
-        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -154,16 +198,7 @@ struct EndorseTrackButtons: View {
 extension String {
     /// Nexus summaries and file descriptions contain BBCode, HTML tags and
     /// entities; flatten them to plain text for display.
-    var strippingNexusMarkup: String {
-        var text = replacing(/<br\s*\/?>/.ignoresCase(), with: "\n")
-            .replacing(/<[^>]+>/, with: "")
-            .replacing(/\[\/?[a-zA-Z*]+(=[^\]]*)?\]/, with: "")
-        let entities = ["&amp;": "&", "&quot;": "\"", "&#39;": "'", "&apos;": "'", "&lt;": "<", "&gt;": ">", "&nbsp;": " "]
-        for (entity, character) in entities {
-            text = text.replacingOccurrences(of: entity, with: character)
-        }
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
+    var plainNexusText: String { Changelog.plainText(self) }
 }
 
 /// "Get on ModDrop ↗": for requirements that aren't on Nexus. Opens the

@@ -198,7 +198,7 @@ struct ProfileOverview: View {
 
     var body: some View {
         let name = model.activeProfile ?? ""
-        let count = model.profiles[name]?.count ?? 0
+        let missing = model.missingMods(inProfile: name)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -206,11 +206,10 @@ struct ProfileOverview: View {
                     Label(name, systemImage: "person.2.fill").font(.title2.bold())
                     Text("\(model.mods.filter(\.isEnabled).count) of \(model.mods.count) installed mods are on")
                         .foregroundStyle(.secondary)
-                    if count > model.mods.filter(\.isEnabled).count {
-                        Text("Some mods in this profile aren't installed.")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                    }
+                }
+
+                if !missing.isEmpty {
+                    missingCard(missing, profile: name)
                 }
 
                 if let link = model.profileCollections[name] {
@@ -238,6 +237,51 @@ struct ProfileOverview: View {
             else { return }
             model.collectionRevisions[slug] = revision
         }
+    }
+
+    /// Mods the profile lists that aren't installed (deleted, or from another
+    /// Mac): install them, or take them out of the profile.
+    private func missingCard(_ missing: [String], profile: String) -> some View {
+        let onNexus = missing.compactMap { id in
+            model.record(forDependency: id).flatMap { record in
+                record.nexusID.map { NexusInstallRequest(modID: $0, title: record.name ?? id, version: nil) }
+            }
+        }
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Some mods in this profile aren't installed.")
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                if onNexus.count > 1 {
+                    Button("Install All") { model.queueNexusInstalls(onNexus) }
+                        .controlSize(.small)
+                }
+            }
+            ForEach(missing, id: \.self) { id in
+                let record = model.record(forDependency: id)
+                HStack(spacing: 6) {
+                    Text(record?.name ?? id).lineLimit(1).truncationMode(.middle).help(id)
+                    Spacer(minLength: 4)
+                    if let nexusID = record?.nexusID {
+                        if model.activity(forNexusID: nexusID) != nil {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Button("Install") {
+                                model.queueNexusInstalls([NexusInstallRequest(modID: nexusID, title: record?.name ?? id, version: nil)])
+                            }
+                        }
+                    }
+                    Button("Remove") { model.remove([id], fromProfile: profile) }
+                        .help("Take this mod out of the profile")
+                }
+                .controlSize(.small)
+            }
+        }
+        .padding(10)
+        .background(.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+        .task(id: missing) { await model.resolve(uniqueIDs: missing) }
     }
 
     /// The farms played with this profile; clicking one opens it in Saves.
@@ -273,7 +317,7 @@ struct ProfileOverview: View {
                 Text("by \(author)").font(.callout).foregroundStyle(.secondary)
             }
             if let summary = revision?.collection.summary, !summary.isEmpty {
-                Text(summary.strippingNexusMarkup)
+                Text(summary.plainNexusText)
                     .font(.callout)
                     .fixedSize(horizontal: false, vertical: true)
             }

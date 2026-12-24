@@ -1122,6 +1122,40 @@
         }
       }
     },
+    "Finish Finding the Broken Mod First" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe zuerst die Suche nach dem defekten Mod ab"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina antes de buscar el mod defectuoso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminez d’abord la recherche du mod défectueux"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine primeiro de procurar o mod com defeito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先完成出问题模组的查找"
+          }
+        }
+      }
+    },
     "Install what's new or newer in this revision, and add it to this profile" : {
       "localizations" : {
         "de" : {
@@ -1173,7 +1207,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version %1$@ ou ultérieure requise ; vous avez la %2$@"
+            "value" : "Version %1$@ ou ultérieure requise ; vous avez la %2$@"
           }
         },
         "pt-BR" : {
@@ -1528,6 +1562,74 @@
         }
       }
     },
+    "Stop Download" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download stoppen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener la descarga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter le téléchargement"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar o download"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止下载"
+          }
+        }
+      }
+    },
+    "Take this mod out of the profile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Mod aus dem Profil entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar este mod del perfil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer ce mod du profil"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar este mod do perfil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将此模组移出配置方案"
+          }
+        }
+      }
+    },
     "The game dropped %@ from “%@” because their mods aren't installed." : {
       "localizations" : {
         "de" : {
@@ -1564,6 +1666,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由于对应模组未安装，游戏从“%2$@”中丢弃了 %1$@。"
+          }
+        }
+      }
+    },
+    "The search has some of your mods off for its test. Finish it or stop it (Game → Continue Finding a Broken Mod…), then change profiles." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Suche hat für ihren Test einige deiner Mods ausgeschaltet. Schließe sie ab oder stoppe sie (Spiel → Suche nach defektem Mod fortsetzen …) und wechsle dann das Profil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La búsqueda tiene algunos de tus mods desactivados para su prueba. Termínala o detenla (Juego → Continuar buscando el mod defectuoso…) y luego cambia de perfil."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche a désactivé certains de vos mods pour son test. Terminez-la ou arrêtez-la (Jeu → Continuer la recherche du mod défectueux…), puis changez de profil."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A busca deixou alguns dos seus mods desativados para o teste. Termine-a ou pare-a (Jogo → Continuar procurando o mod com defeito…) e depois troque de perfil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找过程为了测试关闭了部分模组。请先完成或停止查找（游戏 → 继续找出出问题的模组…），然后再切换配置方案。"
           }
         }
       }

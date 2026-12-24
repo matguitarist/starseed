@@ -24,7 +24,7 @@ struct BrowserView: View {
         }
         .onAppear {
             browser.archiveExtensions = ModManager.archiveExtensions
-            browser.onNXMLink = { _, url in model.browserDidReceiveNXM(url) }
+            browser.onNXMLink = { _, url in model.handleOpenURL(url) }
             browser.onArchiveDownloaded = { model.installBrowserDownload($0) }
             browser.onDownloadFailed = { model.show("Download Failed", detail: $0) }
             if let request = model.browserRequest {

@@ -161,6 +161,8 @@ extension AppModel {
         }
         updateCheckStep = ProgressStep(text: String(localized: "Asking SMAPI about \(mods.count) mods…"), fraction: 0.05)
         Task { await checkLatestSMAPI() }
+        // Launched offline: the key couldn't be checked then.
+        if case .invalid = nexusAccount, nexusAPIKey != nil { Task { await validateNexusKey() } }
         do {
             let results = try await UpdateChecker().check(mods)
             updates = results.updates
@@ -172,7 +174,8 @@ extension AppModel {
         }
         updateCheckStep = ProgressStep(text: String(localized: "Looking up requirements…"), fraction: 0.3)
         await resolveMissingDependencies()
-        notifyAboutNewUpdates()
+        // After a failed check there's nothing new, and it would forget which updates were announced.
+        if updateCheckError == nil { notifyAboutNewUpdates() }
         Task { await checkCollectionRevisions() }
         Task { await loadNexusModInfo() }
         await prefetchNexusFiles { done, total in
@@ -438,22 +441,19 @@ extension AppModel {
         !optionalFiles(for: mod).isEmpty || !missingOptionalDependencies(for: mod).isEmpty
     }
 
-    /// Fetches Nexus file lists for installed mods (a few at a time) so the
+    /// Fetches Nexus file lists for installed mods (many per request) so the
     /// mod list can mark which ones have optional files.
     func prefetchNexusFiles(progress: (_ done: Int, _ total: Int) -> Void = { _, _ in }) async {
         let ids = Array(Set(mods.compactMap { nexusID(for: $0) })).filter { nexusFiles[$0] == nil }
         let client = nexusClient
-        // In chunks, so the status bar can count them.
-        var done = 0
+        // One request after another, so the status bar can count the mods.
         progress(0, ids.count)
-        for start in stride(from: 0, to: ids.count, by: 6) {
-            let chunk = Array(ids[start..<min(start + 6, ids.count)])
-            let results = await Self.concurrentMap(chunk) { id in try? await client.files(forMod: id) }
-            for (id, files) in zip(chunk, results) {
-                if let files { nexusFiles[id] = files }
+        for start in stride(from: 0, to: ids.count, by: NexusClient.fileListsPerRequest) {
+            let chunk = Array(ids[start..<min(start + NexusClient.fileListsPerRequest, ids.count)])
+            if let files = try? await client.files(forMods: chunk) {
+                nexusFiles.merge(files) { _, new in new }
             }
-            done += chunk.count
-            progress(done, ids.count)
+            progress(start + chunk.count, ids.count)
         }
     }
 

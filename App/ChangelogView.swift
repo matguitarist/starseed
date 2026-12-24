@@ -4,7 +4,12 @@ import SwiftUI
 extension AppModel {
     func loadChangelog(nexusID: Int) async {
         guard changelogs[nexusID] == nil else { return }
-        changelogs[nexusID] = (try? await nexusClient.changelog(forMod: nexusID)) ?? []
+        failedChangelogs.remove(nexusID)
+        do {
+            changelogs[nexusID] = try await nexusClient.changelog(forMod: nexusID)
+        } catch {
+            if !Task.isCancelled { failedChangelogs.insert(nexusID) }  // not "no changelog"
+        }
     }
 }
 
@@ -70,6 +75,13 @@ struct ChangelogDisclosure: View {
                 }
                 .textSelection(.enabled)
             }
+        } else if model.failedChangelogs.contains(nexusID) {
+            HStack(spacing: 6) {
+                Text("Couldn't Reach Nexus").foregroundStyle(.secondary)
+                Button("Try Again") { Task { await model.loadChangelog(nexusID: nexusID) } }
+                    .buttonStyle(.link)
+            }
+            .font(.callout)
         } else {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)

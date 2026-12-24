@@ -138,6 +138,7 @@ private struct GameMenuItems: View {
         Button("Show SMAPI Log") { showPage(.log, model: model, openWindow: openWindow) }
             .keyboardShortcut("l", modifiers: [.command, .shift])
         Button(model.bisection == nil ? String(localized: "Find a Broken Mod…") : String(localized: "Continue Finding a Broken Mod…")) {
+            showPage(.installed, model: model, openWindow: openWindow)
             model.showBisect = true
         }
         .disabled(model.manager == nil)

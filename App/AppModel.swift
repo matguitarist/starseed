@@ -48,6 +48,12 @@ final class AppModel {
 
     static let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
 
+    private var hasStarted = false
+    /// False until the Nexus key has been read: a "Mod Manager Download" link
+    /// that launches the app is handled after that.
+    private(set) var isReadyForLinks = false
+    var pendingLinks: [URL] = []
+
     let configStore = ConfigStore()
     private(set) var manager: ModManager?
     var mods: [ModInfo] = [] {
@@ -102,6 +108,7 @@ final class AppModel {
     /// shown briefly in the status bar.
     var statusResult: StatusResult?
     var isBackingUpBeforePlay = false
+    private var isLaunchingGame = false
     /// The Installed page's details panel and Profiles sheet (also driven by
     /// the View and Mods menus).
     var showInspector = true
@@ -155,9 +162,10 @@ final class AppModel {
     var nexusModInfo: [Int: NexusMod] = [:]
     /// Nexus changelogs by mod number, fetched when first shown.
     var changelogs: [Int: [ChangelogEntry]] = [:]
-    /// The profile that asked for each queued Nexus download (by mod number),
-    /// so a download that finishes after a profile switch still joins it.
-    var downloadProfiles: [Int: String] = [:]
+    /// Runs a few Nexus downloads at a time; the others wait their turn.
+    let downloadGate = DownloadGate(limit: 4)
+    /// Mods whose changelog couldn't be fetched, so it can be tried again.
+    var failedChangelogs: Set<Int> = []
     /// Nexus mods whose files are being looked up before download.
     var preparingNexusIDs: Set<Int> = []
 
@@ -200,6 +208,8 @@ final class AppModel {
     var saveLinks: [String: SaveModSet] = [:]
     /// Bumped when saves change outside the Saves page (a session ended), so it reloads.
     var savesRevision = 0
+    /// Bumped after each backup, wherever it was started from, so the lists of backups reload.
+    var backupsRevision = 0
 
     // Old My Collections lists, read once to turn them into profiles.
     let modListStore = ModListStore()
@@ -264,7 +274,14 @@ final class AppModel {
 
     // MARK: Mods folder
 
+    /// Runs each time the main window appears. Only the first one sets the
+    /// app up: with the menu bar icon, closing and reopening the window would
+    /// otherwise start a second set of checks and game watchers.
     func start() {
+        guard !hasStarted else { return refresh() }
+        hasStarted = true
+        startBackgroundChecks()
+        startWatchingGame()
         // Before reading the Mods folder: a broken-mod search in progress
         // keeps its temporary mod set out of the profile in use.
         loadBisection()
@@ -296,6 +313,11 @@ final class AppModel {
                 // Locked Keychain or a refused prompt: the key is still there.
                 nexusAccount = .invalid(error.localizedDescription)
             }
+            // Links that opened the app waited for the key.
+            isReadyForLinks = true
+            let links = pendingLinks
+            pendingLinks = []
+            for link in links { handleOpenURL(link) }
         }
     }
 
@@ -375,6 +397,12 @@ final class AppModel {
         Set(mods.filter(\.isEnabled).map(Self.stableKey))
     }
 
+    /// Forgets the ⌘Z steps of turning mods on and off: after a switch to
+    /// another profile they would put the old profile's mods into it.
+    func forgetEnabledUndo() {
+        for window in NSApp.windows { window.undoManager?.removeAllActions(withTarget: self) }
+    }
+
     /// Lets ⌘Z put the enabled mods back as they were in `before`, and ⇧⌘Z
     /// redo it. Uses the key window's undo manager, like the Edit menu.
     func registerEnabledUndo(before: Set<String>, actionName: String) {
@@ -446,6 +474,7 @@ final class AppModel {
             }
         }
         refresh()
+        leaveActiveProfile(trashed)
         if !failures.isEmpty {
             show("Couldn't move to Trash", detail: failures.joined(separator: "\n"))
         } else if suggestUnused, !trashed.isEmpty {
@@ -577,7 +606,10 @@ final class AppModel {
     /// GOG and App Store copies are opened directly: SMAPI's installer
     /// replaced their launcher too.
     func launchGame() {
+        guard !isLaunchingGame else { return }  // Play clicked twice
+        isLaunchingGame = true
         Task {
+            defer { isLaunchingGame = false }
             guard await backUpSavesIfModsChanged() else { return }
             if gameStore != .steam, let folder = gameFolder {
                 // .../Stardew Valley.app/Contents/MacOS -> the app

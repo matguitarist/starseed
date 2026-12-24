@@ -51,15 +51,55 @@ extension AppModel {
         persistProfiles()
     }
 
+    /// Whether another profile can be put in use now; says why when it can't.
+    func canChangeProfile() -> Bool {
+        guard !isGameRunning else {
+            show("Stardew Valley Is Running", "Quit the game first: mods are only loaded when it starts.")
+            return false
+        }
+        // The search has mods off for its test and puts the old set back at
+        // the end: both would end up in the new profile.
+        guard bisection == nil else {
+            show("Finish Finding the Broken Mod First", "The search has some of your mods off for its test. Finish it or stop it (Game → Continue Finding a Broken Mod…), then change profiles.")
+            return false
+        }
+        return true
+    }
+
     /// Switches to another profile: turns its mods on and the others off.
     /// The current profile already holds its mods, so nothing is lost.
-    func switchProfile(to name: String) {
-        guard let ids = profiles[name], name != activeProfile else { return }
-        guard !isGameRunning else {
-            return show("Stardew Valley Is Running", "Quit the game first: mods are only loaded when it starts.")
-        }
+    /// Returns whether `name` is now in use.
+    @discardableResult
+    func switchProfile(to name: String) -> Bool {
+        guard let ids = profiles[name] else { return false }
+        guard name != activeProfile else { return true }
+        guard canChangeProfile() else { return false }
         activeProfile = name
         applyEnabledSet(ids, title: String(localized: "profile “\(name)”"), undoable: false)
+        return true
+    }
+
+    /// Mods moved to the Trash leave the profile in use, unless another copy
+    /// is installed. Other profiles keep them, and offer to install them again.
+    func leaveActiveProfile(_ trashed: [ModInfo]) {
+        guard let name = activeProfile, let saved = profiles[name] else { return }
+        let installed = Set(mods.map { $0.uniqueID.lowercased() })
+        let gone = trashed.map(\.uniqueID).filter { !$0.isEmpty && !installed.contains($0.lowercased()) }
+        guard !gone.isEmpty else { return }
+        profiles[name] = ProfileRules.removing(gone, from: saved)
+        persistProfiles()
+    }
+
+    /// The mods a profile lists that aren't installed.
+    func missingMods(inProfile name: String) -> [String] {
+        let installed = Set(mods.map { $0.uniqueID.lowercased() })
+        return (profiles[name] ?? []).filter { !installed.contains($0.lowercased()) }
+    }
+
+    func remove(_ uniqueIDs: [String], fromProfile name: String) {
+        guard let saved = profiles[name] else { return }
+        profiles[name] = ProfileRules.removing(uniqueIDs, from: saved)
+        persistProfiles()
     }
 
     /// A new profile, put in use: with the mods enabled now, or with none
@@ -69,15 +109,15 @@ extension AppModel {
         let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, profiles[name] == nil else { return }
         if empty {
-            guard !isGameRunning else {
-                return show("Stardew Valley Is Running", "Quit the game first: mods are only loaded when it starts.")
-            }
+            guard canChangeProfile() else { return }
             let smapiMods = ProfileRules.smapiBundled(mods.map(\.uniqueID))
             profiles[name] = smapiMods
             persistProfiles()
             activeProfile = name
             applyEnabledSet(smapiMods, title: String(localized: "profile “\(name)”"), undoable: false)
         } else {
+            // During a broken-mod search, "the mods on now" are only its test's.
+            guard bisection == nil || canChangeProfile() else { return }
             profiles[name] = enabledUniqueIDs
             persistProfiles()
             activeProfile = name
@@ -101,6 +141,8 @@ extension AppModel {
     /// Deletes a profile (not its mods). Deleting the one in use puts
     /// another in use, or a new Default.
     func deleteProfile(named name: String) {
+        // Another profile takes over when the one in use goes.
+        guard name != activeProfile || bisection == nil || canChangeProfile() else { return }
         profiles[name] = nil
         profileCollections[name] = nil
         persistProfiles()
@@ -122,6 +164,8 @@ extension AppModel {
         let withIDs = mods.filter { !$0.uniqueID.isEmpty }
         if undoable {
             registerEnabledUndo(before: enabledSnapshot, actionName: String(localized: "Apply \(title)"))
+        } else {
+            forgetEnabledUndo()
         }
         // Disable first, then enable (enabling may rename folders).
         var failures = toggle(withIDs.filter { !wanted.contains($0.uniqueID.lowercased()) }, to: false)
@@ -193,9 +237,7 @@ extension AppModel {
     /// downloaded into it and its saved settings applied (previous settings
     /// kept as config.json.bak).
     func importProfile() {
-        guard !isGameRunning else {
-            return show("Stardew Valley Is Running", "Quit the game first: mods are only loaded when it starts.")
-        }
+        guard canChangeProfile() else { return }
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         panel.message = String(localized: "Choose a profile exported from Starseed")
@@ -214,6 +256,11 @@ extension AppModel {
         activeProfile = name
         applyEnabledSet(ids, title: String(localized: "profile “\(name)”"), undoable: false)
         applySettings(from: list)
+        // The settings of mods still to download wait for them.
+        let later = list.pendingSettings(installed: mods)
+        if !later.isEmpty {
+            savePendingSettings(configStore.loadPendingSettings().merging(later) { _, new in new })
+        }
         installMissing(from: list)
         showStatusResult(String(localized: "Imported profile “\(name)”. Missing mods download into it."))
     }
@@ -275,6 +322,35 @@ extension AppModel {
             if !unknown.isEmpty {
                 show("Some Mods Aren't on Nexus", "Couldn't find a Nexus page for:\n\n\(unknown.joined(separator: "\n"))")
             }
+        }
+    }
+
+    /// Gives newly installed mods the settings an imported profile had for
+    /// them. The mod's own config.json, if it came with one, is kept as
+    /// config.json.bak.
+    func applyPendingSettings(to folders: [URL]) {
+        var pending = configStore.loadPendingSettings()
+        guard !pending.isEmpty else { return }
+        var failures: [String] = []
+        for mod in folders.map(ManifestParser.parse(modFolder:)) {
+            guard let settings = pending.removeValue(forKey: mod.uniqueID.lowercased()) else { continue }
+            do {
+                try ModList.apply(settings: settings, to: mod)
+            } catch {
+                failures.append("\(mod.displayName): \(error.localizedDescription)")
+            }
+        }
+        savePendingSettings(pending)
+        if !failures.isEmpty {
+            show("Some Settings Weren't Applied", detail: failures.joined(separator: "\n"))
+        }
+    }
+
+    private func savePendingSettings(_ settings: [String: String]) {
+        do {
+            try configStore.savePendingSettings(settings)
+        } catch {
+            show("Couldn't save settings", detail: error.localizedDescription)
         }
     }
 
