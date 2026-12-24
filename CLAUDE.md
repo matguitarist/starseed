@@ -22,7 +22,7 @@ Shared rules for how every project is laid out and named:
 - Core tests: `swift test --package-path ModManagerCore --scratch-path ~/Library/Caches/StardewModManager/core-build`. Live Nexus/SMAPI tests run only with `LIVE_API_TESTS=1`.
 - App checks: `tools/selftest.sh` and `tools/snap.sh` run the built app on sample data in `/tmp` (never open it on the real settings to test). A fixed bug gets an entry in `docs/FIXLOG.md`.
 - Strings live in String Catalogs, in six languages; new user-facing text needs every language (see Languages in `DEVELOPMENT.md`).
-- Logs use LogKit (the `log-viewer` skill).
+- Logs use LogKit (the `mac-kits` skill).
 - Release: `tools/release.sh <version>` (settings in `release.conf`). Use the mac-release skill; version rules are in `DEVELOPMENT.md`.
 
 ## Git
