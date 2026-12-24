@@ -148,7 +148,7 @@ public struct ModListStore: Sendable {
     public func delete(_ list: ModList) throws {
         let file = directory.appending(path: list.suggestedFileName)
         if FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) {
-            try FileManager.default.trashItem(at: file, resultingItemURL: nil)
+            try HomeFolder.recycle(file)
         }
     }
 }

@@ -18,6 +18,7 @@
 		347139B1801B9B805642EAE5 /* BrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EC65CDCCA389CF775E52F81 /* BrowserView.swift */; };
 		353A05FA3748E05DD877DF29 /* ProfilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71A5C63340551AD5F955C117 /* ProfilesView.swift */; };
 		3F5760A9F180C2D75771B622 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 70A27FC71633F5012452E415 /* InfoPlist.xcstrings */; };
+		4090D60F419E3D60C7DFBE3C /* AppTestKit in Frameworks */ = {isa = PBXBuildFile; productRef = EAD7B7FF981C8A416B423192 /* AppTestKit */; };
 		47E9636795C75895D5A37ACC /* ConfigEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 275D56ADD869132CDA9B3D6D /* ConfigEditorView.swift */; };
 		49022E1AFED4BDEEF85C55AB /* Conflicts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8535F6BA5277F54A75AD419F /* Conflicts.swift */; };
 		5100D9135D68B0C05F95A0B8 /* UnusedRequirementsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0825B0DCF8C284030913ADCA /* UnusedRequirementsSheet.swift */; };
@@ -40,10 +41,12 @@
 		A6523D07ADA48F91AE9DA70A /* LogViewerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 879299EC8FC1BC543B82D3E2 /* LogViewerView.swift */; };
 		A842122987F23B29355D563E /* RequirementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5FF9E3E65BEAE57ACD20611 /* RequirementsView.swift */; };
 		AC60A9D336F152A82D0F5AB6 /* StorageSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8246DC80097954E4E408614B /* StorageSettings.swift */; };
+		B0C55FF5150118447D6EB298 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B2B7D4A3C937EF099475F75 /* Snapshot.swift */; };
 		B1D6FB869B6F2E2986B87F9D /* PlayReports.swift in Sources */ = {isa = PBXBuildFile; fileRef = 341555E4992218C6A0DFB554 /* PlayReports.swift */; };
 		B38314289E9A310C62D0F339 /* NexusModSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2521CC450C378D7A7830C95E /* NexusModSheet.swift */; };
 		B47AEB3DBA2418F1EFA9B8F9 /* Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB0D50F734FDCE7EC1A89653 /* Localized.swift */; };
 		B48C7835A94382F493E4C994 /* AppModel+CollectionRevisions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B85AEB5F811357854B6F1450 /* AppModel+CollectionRevisions.swift */; };
+		C30D6FE4AF1AEF4C590821AF /* SelfTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4094BA442F3B024A9EB6CE /* SelfTest.swift */; };
 		C5881F7B25C85A5AC3105737 /* AppModelEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D257F10B4C9483D2A26D32 /* AppModelEnvironment.swift */; };
 		CB12AA661CCD6EB0118DDF64 /* AppModel+Saves.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30552591D88F603A6043CFE /* AppModel+Saves.swift */; };
 		CBFA0F99DCC419C8F691217E /* AppModel+Nexus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3751918581379943B9AB023D /* AppModel+Nexus.swift */; };
@@ -69,6 +72,7 @@
 		069446A1405624737E5016E5 /* AppMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMenus.swift; sourceTree = "<group>"; };
 		0825B0DCF8C284030913ADCA /* UnusedRequirementsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnusedRequirementsSheet.swift; sourceTree = "<group>"; };
 		08DF86F9A956E9A59F63C73C /* Downloads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downloads.swift; sourceTree = "<group>"; };
+		0B2B7D4A3C937EF099475F75 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
 		20A51E6BD6FC074BC41A3353 /* AppModel+Profiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Profiles.swift"; sourceTree = "<group>"; };
 		23980B79DD8EC7F29D835276 /* SetupAssistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupAssistant.swift; sourceTree = "<group>"; };
 		2521CC450C378D7A7830C95E /* NexusModSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NexusModSheet.swift; sourceTree = "<group>"; };
@@ -86,6 +90,7 @@
 		5EE5DC0AC7558CFA59728A2D /* CollectionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionsView.swift; sourceTree = "<group>"; };
 		64C990DD2AE45052FE861170 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		667A44B25AC6FAF1BBC3B154 /* CollectionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionSheet.swift; sourceTree = "<group>"; };
+		6E4094BA442F3B024A9EB6CE /* SelfTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelfTest.swift; sourceTree = "<group>"; };
 		700FCC9D677E0197700F1C10 /* ModDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModDetailView.swift; sourceTree = "<group>"; };
 		70A27FC71633F5012452E415 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		71A5C63340551AD5F955C117 /* ProfilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilesView.swift; sourceTree = "<group>"; };
@@ -129,6 +134,7 @@
 				86E760399E956750A10DC986 /* NexusKitUI in Frameworks */,
 				8448AEA051DC8EB88681DC23 /* PictureKitUI in Frameworks */,
 				D5A80714BC20CCD657C90DD7 /* AppShellUpdates in Frameworks */,
+				4090D60F419E3D60C7DFBE3C /* AppTestKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -196,8 +202,10 @@
 				B5FF9E3E65BEAE57ACD20611 /* RequirementsView.swift */,
 				36BD33902DFD3EF0DAE6802F /* RootView.swift */,
 				27BB4B7EB0BDCA9B8772C45C /* SavesView.swift */,
+				6E4094BA442F3B024A9EB6CE /* SelfTest.swift */,
 				882D1E5D99EEAA8946E3990A /* SettingsView.swift */,
 				23980B79DD8EC7F29D835276 /* SetupAssistant.swift */,
+				0B2B7D4A3C937EF099475F75 /* Snapshot.swift */,
 				3A7745432F262C11C31A9634 /* StardewModManager.entitlements */,
 				060CBD6601F4146FAF75C704 /* StardewModManagerApp.swift */,
 				8246DC80097954E4E408614B /* StorageSettings.swift */,
@@ -240,6 +248,7 @@
 				D689BBB26D37AA1A3DF39F67 /* NexusKitUI */,
 				BF0B175ED24A44EBE6C09144 /* PictureKitUI */,
 				96EEB56248D16D7E6EEC60CE /* AppShellUpdates */,
+				EAD7B7FF981C8A416B423192 /* AppTestKit */,
 			);
 			productName = StardewModManager;
 			productReference = 466DFE1F2D8B06DF05695D18 /* StardewModManager.app */;
@@ -275,6 +284,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				C96B18AE886C782248B462FD /* XCRemoteSwiftPackageReference "AppShellKit" */,
+				7EDFBA2AC929999F5A21BA55 /* XCRemoteSwiftPackageReference "AppTestKit" */,
 				D6C29CC78843DE1DF22FF4AD /* XCRemoteSwiftPackageReference "FileKit" */,
 				92CC38ECCBBA83240860A427 /* XCRemoteSwiftPackageReference "LogKit" */,
 				C41B48E05EAF5C4BDE0449B1 /* XCRemoteSwiftPackageReference "NexusKit" */,
@@ -347,8 +357,10 @@
 				A842122987F23B29355D563E /* RequirementsView.swift in Sources */,
 				69F3A9FD2183012E92E171F9 /* RootView.swift in Sources */,
 				745E4ABF7E08EF53EAAEE6AA /* SavesView.swift in Sources */,
+				C30D6FE4AF1AEF4C590821AF /* SelfTest.swift in Sources */,
 				52EF3147302B8AF2DE40E91B /* SettingsView.swift in Sources */,
 				9CCCFD4ABD257FFD564BD3E0 /* SetupAssistant.swift in Sources */,
+				B0C55FF5150118447D6EB298 /* Snapshot.swift in Sources */,
 				DF6863EC182FECE9BC603FB6 /* StardewModManagerApp.swift in Sources */,
 				AC60A9D336F152A82D0F5AB6 /* StorageSettings.swift in Sources */,
 				332C6B299600518B54646C0A /* Thumbnails.swift in Sources */,
@@ -572,6 +584,14 @@
 				minimumVersion = 0.5.0;
 			};
 		};
+		7EDFBA2AC929999F5A21BA55 /* XCRemoteSwiftPackageReference "AppTestKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/matguitarist/AppTestKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.4.0;
+			};
+		};
 		92CC38ECCBBA83240860A427 /* XCRemoteSwiftPackageReference "LogKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/matguitarist/LogKit";
@@ -643,6 +663,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C41B48E05EAF5C4BDE0449B1 /* XCRemoteSwiftPackageReference "NexusKit" */;
 			productName = NexusKitUI;
+		};
+		EAD7B7FF981C8A416B423192 /* AppTestKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7EDFBA2AC929999F5A21BA55 /* XCRemoteSwiftPackageReference "AppTestKit" */;
+			productName = AppTestKit;
 		};
 		EBECB0EA622994DA5445DFD7 /* FileKit */ = {
 			isa = XCSwiftPackageProductDependency;

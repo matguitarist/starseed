@@ -14,7 +14,7 @@ public enum AppConstants {
 
     /// Default Steam install location for Stardew Valley on macOS. Matches
     /// SMAPI's own "Mods go here: ..." log line, so it's a safe first guess.
-    public static let defaultSteamModsURL = URL.homeDirectory.appending(
+    public static let defaultSteamModsURL = HomeFolder.url.appending(
         path: "Library/Application Support/Steam/steamapps/common/Stardew Valley/Contents/MacOS/Mods",
         directoryHint: .isDirectory
     )
@@ -23,7 +23,7 @@ public enum AppConstants {
 public struct ConfigStore: Sendable {
     public let directory: URL
 
-    public static let defaultDirectory = URL.applicationSupportDirectory
+    public static let defaultDirectory = HomeFolder.applicationSupport
         .appending(path: "StardewModManager", directoryHint: .isDirectory)
 
     public init(directory: URL = ConfigStore.defaultDirectory) {

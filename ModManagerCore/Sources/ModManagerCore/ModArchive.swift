@@ -25,7 +25,7 @@ public struct ModArchive: Sendable {
     public init(
         directory: URL = ModArchive.defaultDirectory,
         keep: Int = 3,
-        recycle: @escaping @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
+        recycle: @escaping @Sendable (URL) throws -> Void = HomeFolder.recycle
     ) {
         self.directory = directory
         self.keep = keep

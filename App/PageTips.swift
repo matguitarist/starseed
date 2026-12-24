@@ -82,7 +82,7 @@ struct PageTip: View {
 
     /// Help ▸ Show Page Tips Again.
     static func showAgain() {
-        UserDefaults.standard.set(true, forKey: Preferences.showPageTips)
-        UserDefaults.standard.set("", forKey: Preferences.seenPageTips)
+        Preferences.store.set(true, forKey: Preferences.showPageTips)
+        Preferences.store.set("", forKey: Preferences.seenPageTips)
     }
 }

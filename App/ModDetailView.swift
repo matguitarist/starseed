@@ -192,7 +192,7 @@ struct ModDetailView: View {
             Image(systemName: icon).foregroundStyle(color)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 4) {
-                    Text(record?.name ?? uniqueID).textSelection(.enabled)
+                    Text(record?.name ?? model.installedMod(uniqueID: uniqueID)?.displayName ?? uniqueID).textSelection(.enabled)
                     if let nexusID = record?.nexusID { NexusIDLink(modID: nexusID) }
                 }
                 if let note {

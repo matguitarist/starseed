@@ -65,17 +65,17 @@ final class AppModel {
     /// Profiles made from a Nexus collection, by profile name, so the
     /// collection (and its optional mods) can be opened again.
     var profileCollections: [String: ProfileCollection] = {
-        guard let data = UserDefaults.standard.data(forKey: Preferences.profileCollections),
+        guard let data = Preferences.store.data(forKey: Preferences.profileCollections),
               let saved = try? JSONDecoder().decode([String: ProfileCollection].self, from: data)
         else { return [:] }
         return saved
     }() {
-        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(profileCollections), forKey: Preferences.profileCollections) }
+        didSet { Preferences.store.set(try? JSONEncoder().encode(profileCollections), forKey: Preferences.profileCollections) }
     }
     /// The profile in use: turning mods on or off updates it (see
     /// AppModel+Profiles.swift). Remembered between launches.
-    var activeProfile: String? = UserDefaults.standard.string(forKey: Preferences.activeProfile) {
-        didSet { UserDefaults.standard.set(activeProfile, forKey: Preferences.activeProfile) }
+    var activeProfile: String? = Preferences.store.string(forKey: Preferences.activeProfile) {
+        didSet { Preferences.store.set(activeProfile, forKey: Preferences.activeProfile) }
     }
     var pendingInstalls = 0
     var installQueue: Task<Void, Never>?
@@ -280,8 +280,10 @@ final class AppModel {
     func start() {
         guard !hasStarted else { return refresh() }
         hasStarted = true
-        startBackgroundChecks()
-        startWatchingGame()
+        if !HomeFolder.isTestRun {
+            startBackgroundChecks()
+            startWatchingGame()
+        }
         // Before reading the Mods folder: a broken-mod search in progress
         // keeps its temporary mod set out of the profile in use.
         loadBisection()
@@ -294,11 +296,11 @@ final class AppModel {
         } else {
             needsFolderSetup = true
         }
-        if !UserDefaults.standard.bool(forKey: Preferences.setupCompleted) {
+        if !Preferences.store.bool(forKey: Preferences.setupCompleted) {
             if saved != nil {
                 // Set up before the assistant existed: they know the app.
-                UserDefaults.standard.set(true, forKey: Preferences.setupCompleted)
-                UserDefaults.standard.set(false, forKey: Preferences.showPageTips)
+                Preferences.store.set(true, forKey: Preferences.setupCompleted)
+                Preferences.store.set(false, forKey: Preferences.showPageTips)
             } else {
                 showSetupAssistant = true
             }
@@ -504,8 +506,8 @@ final class AppModel {
     /// Groups with members matching the filter (whole groups when not filtering).
     /// Installed list: only the mods in the profile in use (the enabled
     /// ones), hiding the rest of the library.
-    var showProfileModsOnly = UserDefaults.standard.bool(forKey: Preferences.showProfileModsOnly) {
-        didSet { UserDefaults.standard.set(showProfileModsOnly, forKey: Preferences.showProfileModsOnly) }
+    var showProfileModsOnly = Preferences.store.bool(forKey: Preferences.showProfileModsOnly) {
+        didSet { Preferences.store.set(showProfileModsOnly, forKey: Preferences.showProfileModsOnly) }
     }
 
     var visibleGroups: [ModGroup] {

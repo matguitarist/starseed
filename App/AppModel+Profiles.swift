@@ -269,8 +269,8 @@ extension AppModel {
     /// name and mods), relinking saves that used them. The files stay.
     func migrateModListsToProfiles() {
         let key = "migratedModListsToProfiles"
-        guard !UserDefaults.standard.bool(forKey: key) else { return }
-        defer { UserDefaults.standard.set(true, forKey: key) }
+        guard !Preferences.store.bool(forKey: key) else { return }
+        defer { Preferences.store.set(true, forKey: key) }
         var changed = false
         for list in modListStore.list() {
             let ids = list.mods.filter(\.enabled).map(\.uniqueID)

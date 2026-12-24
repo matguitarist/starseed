@@ -99,6 +99,7 @@ import Testing
         #expect(mods["toonew"]?.outdatedDependencies.first?.minimumVersion == "1.3.0")
         #expect(mods["optional"]?.status == .outdatedDependency)  // SMAPI checks optional ones too
         #expect(mods["off"]?.status == .disabled)
+        #expect(mods["off"]?.outdatedDependencies.isEmpty == false)  // its details say it before it's turned on
         #expect(mods["pack"]?.outdatedDependencies.map(\.uniqueID) == ["cp"])
 
         // One entry per requirement, with the highest version asked for.

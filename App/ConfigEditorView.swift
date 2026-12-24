@@ -56,13 +56,20 @@ struct ConfigEditorView: View {
             }
 
             Divider()
-            HStack(spacing: 10) {
+            // On a line of its own: beside the buttons, longer languages cut it off.
+            Group {
                 if let saveError {
-                    Label(saveError, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).lineLimit(2)
+                    Label(saveError, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
                 } else if hadComments, !rawMode {
                     Label("This file has comments; saving from the form removes them.", systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
+            }
+            .font(.callout)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding([.horizontal, .top])
+            HStack(spacing: 10) {
                 Spacer()
                 Button("Open in Text Editor") { NSWorkspace.shared.open(configURL) }
                 Button("Revert") {

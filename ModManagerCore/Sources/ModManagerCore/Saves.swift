@@ -34,7 +34,7 @@ public struct SaveGame: Identifiable, Hashable, Sendable {
     public var saveFile: URL { folder.appending(path: folder.lastPathComponent) }
 
     /// Where the game keeps saves on macOS.
-    public static let defaultFolder = URL.homeDirectory.appending(path: ".config/StardewValley/Saves", directoryHint: .isDirectory)
+    public static let defaultFolder = HomeFolder.url.appending(path: ".config/StardewValley/Saves", directoryHint: .isDirectory)
 
     /// All saves, most recently saved first.
     public static func list(in folder: URL = defaultFolder) -> [SaveGame] {

@@ -36,7 +36,7 @@ extension AppModel {
     }
 
     func loadBisection() {
-        guard let data = UserDefaults.standard.data(forKey: Self.bisectionKey),
+        guard let data = Preferences.store.data(forKey: Self.bisectionKey),
               let saved = try? JSONDecoder().decode(SavedBisection.self, from: data)
         else { return }
         bisection = saved.bisection
@@ -46,9 +46,9 @@ extension AppModel {
     private func saveBisection() {
         if let bisection, let bisectionOriginal,
            let data = try? JSONEncoder().encode(SavedBisection(bisection: bisection, originalEnabled: bisectionOriginal)) {
-            UserDefaults.standard.set(data, forKey: Self.bisectionKey)
+            Preferences.store.set(data, forKey: Self.bisectionKey)
         } else {
-            UserDefaults.standard.removeObject(forKey: Self.bisectionKey)
+            Preferences.store.removeObject(forKey: Self.bisectionKey)
         }
     }
 

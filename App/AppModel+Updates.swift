@@ -151,7 +151,7 @@ extension AppModel {
     }
 
     func checkForUpdates() async {
-        guard !isCheckingUpdates, !mods.isEmpty else { return }
+        guard !isCheckingUpdates, !mods.isEmpty, !HomeFolder.isTestRun else { return }
         isCheckingUpdates = true
         statusResult = nil
         defer {

@@ -200,7 +200,8 @@ extension AppModel {
 
     /// Restoring while the game runs would be overwritten on its next save.
     var isGameRunning: Bool {
-        NSWorkspace.shared.runningApplications.contains { app in
+        guard !HomeFolder.isTestRun else { return false }  // your real game isn't the test's
+        return NSWorkspace.shared.runningApplications.contains { app in
             let names = [app.localizedName, app.executableURL?.lastPathComponent].compactMap { $0 }
             return names.contains { ["Stardew Valley", "StardewValley", "StardewModdingAPI"].contains($0) }
         }
@@ -265,7 +266,7 @@ extension AppModel {
     func backUpSavesIfModsChanged() async -> Bool {
         guard Preferences.bool(Preferences.backupBeforePlay, default: true), !isGameRunning else { return true }
         let fingerprint = enabledModsFingerprint
-        let defaults = UserDefaults.standard
+        let defaults = Preferences.store
         guard defaults.string(forKey: Preferences.lastPlayedModSet) != fingerprint else { return true }
 
         let store = backupStore

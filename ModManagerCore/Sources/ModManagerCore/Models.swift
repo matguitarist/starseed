@@ -112,7 +112,7 @@ public struct ModInfo: Identifiable, Hashable, Sendable {
         if isDuplicate { return .duplicate }
         if !missingDependencies.isEmpty { return .missingDependency }
         if needsNewerSMAPI && isEnabled { return .needsNewerSMAPI }
-        if !outdatedDependencies.isEmpty { return .outdatedDependency }
+        if !outdatedDependencies.isEmpty && isEnabled { return .outdatedDependency }
         return isEnabled ? .enabled : .disabled
     }
 }

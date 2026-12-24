@@ -124,7 +124,7 @@ struct ProfilesView: View {
             }
         }
         .padding()
-        .frame(width: 440)
+        .frame(width: 480)
         .onAppear { selected = model.activeProfile }
         .confirmationDialog("Delete “\(selected ?? "")”?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {

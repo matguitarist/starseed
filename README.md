@@ -2,7 +2,7 @@
 
 > [Version française](README.fr.md)
 
-[![Tests](https://github.com/matguitarist/starseed/actions/workflows/tests.yml/badge.svg)](https://github.com/matguitarist/starseed/actions/workflows/tests.yml)
+[![Tests](https://github.com/matguitarist/starseed/actions/workflows/ci.yml/badge.svg)](https://github.com/matguitarist/starseed/actions/workflows/ci.yml)
 
 *A mod manager for Stardew Valley on macOS.*
 

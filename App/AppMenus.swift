@@ -56,7 +56,7 @@ extension SidebarItem {
 private struct ViewMenuItems: View {
     let model: AppModel
     @Environment(\.openWindow) private var openWindow
-    @AppStorage(Preferences.showModPictures) private var showModPictures = true
+    @AppStorage(Preferences.showModPictures, store: Preferences.store) private var showModPictures = true
 
     var body: some View {
         // The panel at the right of the page you're on: mod details, or the

@@ -81,7 +81,7 @@ public struct ModManager: Sendable {
     public init(
         modsURL: URL,
         archive: ModArchive? = nil,
-        recycle: @escaping @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
+        recycle: @escaping @Sendable (URL) throws -> Void = HomeFolder.recycle
     ) {
         self.modsURL = modsURL
         self.archive = archive
@@ -177,15 +177,12 @@ public struct ModManager: Sendable {
         }
         for index in mods.indices {
             mods[index].outdatedDependencies = []
-            guard mods[index].isEnabled else {
-                mods[index].missingDependencies = []
-                continue
-            }
             var required = mods[index].dependencies.filter(\.isRequired).map(\.uniqueID)
             if let framework = mods[index].contentPackFor {
                 required.insert(framework, at: 0)
             }
-            mods[index].missingDependencies = required.filter { enabledVersions[$0.lowercased()] == nil }
+            mods[index].missingDependencies = mods[index].isEnabled ? required.filter { enabledVersions[$0.lowercased()] == nil } : []
+            // Found for mods that are off too, so their details say it before they're turned on.
             // SMAPI checks the version of optional ones too, when they're on.
             var versioned = mods[index].dependencies
             if let framework = mods[index].contentPackFor {

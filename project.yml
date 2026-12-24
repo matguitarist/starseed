@@ -44,6 +44,10 @@ packages:
   PictureKit:
     url: https://github.com/matguitarist/PictureKit
     from: 0.5.0
+  # Test runs on data in /tmp: --selftest and snapshots (tools/selftest.sh, tools/snap.sh).
+  AppTestKit:
+    url: https://github.com/matguitarist/AppTestKit
+    from: 0.4.0
 targets:
   StardewModManager:
     type: application
@@ -66,6 +70,7 @@ targets:
         product: PictureKitUI
       - package: AppShellKit
         product: AppShellUpdates
+      - package: AppTestKit
     # A locally ("ad-hoc") signed app with the hardened runtime can't load
     # separately signed frameworks (Sparkle) without this.
     entitlements:
