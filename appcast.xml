@@ -3,6 +3,21 @@
     <channel>
         <title>Starseed</title>
         <item>
+            <title>2.11.0</title>
+            <pubDate>Wed, 23 Dec 2026 20:33:16 -0500</pubDate>
+            <sparkle:version>23</sparkle:version>
+            <sparkle:shortVersionString>2.11.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- **Updates are safer**: a new version is copied completely before the old one goes, and the old one comes back if anything fails.
+- Mods held back by a **requirement that's too old** now say so, with the version they need and an **Update** button.
+- **Downloads** can be stopped, and tried again after a failure. Four run at a time, and each mod joins the profile it was downloaded for.
+- **Profiles**: the overview lists missing mods, with Install and Remove; settings from an imported profile reach mods that download later; a broken-mod search or ⌘Z can no longer mix two profiles.
+- **config.json editor**: Raw JSON shows the file as written, keeps its comments, and opens files with a mistake so you can fix them.
+- Fixed "Mod Manager Download" links that opened Starseed and said the Nexus key was missing, old results staying in Browse, Collections and Saves, and French text that was cut off.
+]]></description>
+            <enclosure url="https://github.com/matguitarist/starseed/releases/download/v2.11.0/Starseed-2.11.0.zip" length="12471834" type="application/octet-stream" sparkle:edSignature="s5zHw0HH98mjUavfvQzus/jpKEP/aWWKw8vzA/bfUD/GgLoT64DETal3PiHZjSzQkinawUJRC7pozF7uXpgDBA=="/>
+        </item>
+        <item>
             <title>2.10.2</title>
             <pubDate>Wed, 23 Dec 2026 10:30:27 -0500</pubDate>
             <sparkle:version>22</sparkle:version>
