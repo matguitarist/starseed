@@ -9,11 +9,12 @@ public struct GameLocator: Sendable {
     public var home: URL
     public var applicationFolders: [URL]
 
-    public init(home: URL = .homeDirectory, applicationFolders: [URL]? = nil) {
+    public init(home: URL = HomeFolder.url, applicationFolders: [URL]? = nil) {
         self.home = home
-        self.applicationFolders = applicationFolders ?? [
+        self.applicationFolders = applicationFolders ?? (HomeFolder.isTestRun ? [] : [
             URL(filePath: "/Applications", directoryHint: .isDirectory),
             URL(filePath: "/Applications/GOG Games", directoryHint: .isDirectory),
+        ]) + [
             home.appending(path: "Applications", directoryHint: .isDirectory),
             home.appending(path: "GOG Games", directoryHint: .isDirectory),
         ]

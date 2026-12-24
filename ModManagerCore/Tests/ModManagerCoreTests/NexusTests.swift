@@ -87,6 +87,9 @@ import ProcessKit
         #expect(NexusFile.bestMatch(in: files)?.fileId == 1)
         #expect(NexusFile.bestMatch(in: files, version: "v2.8.1")?.fileId == 2)
         #expect(NexusFile.bestMatch(in: files, version: "9.9.9")?.fileId == 1)
+        // No version in a mod list means the newest, not a file without a version.
+        let unversioned = NexusFile(fileId: 7, name: "f7", version: nil, category: "MAIN", sizeInBytes: nil, date: 50, description: nil)
+        #expect(NexusFile.bestMatch(in: files + [unversioned], version: "")?.fileId == 1)
         #expect(NexusFile.bestMatch(in: [file(5, "OPTIONAL", "1.0", 1)])?.fileId == 5)
         #expect(NexusFile.bestMatch(in: [file(6, "OLD_VERSION", "1.0", 1)]) == nil)
     }

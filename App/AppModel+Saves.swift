@@ -86,11 +86,11 @@ extension AppModel {
             switch modSet.kind {
             case .profile:
                 guard profiles[modSet.name] != nil else { return show("Profile Not Found", "“\(modSet.name)” no longer exists. Pick another one for this save.") }
-                switchProfile(to: modSet.name)
+                guard switchProfile(to: modSet.name) else { return }
             case .collection:
                 // Lists from My Collections became profiles of the same name.
                 guard profiles[modSet.name] != nil else { return show("Profile Not Found", "“\(modSet.name)” no longer exists. Pick another one for this save.") }
-                switchProfile(to: modSet.name)
+                guard switchProfile(to: modSet.name) else { return }
             }
         }
         launchGame()
@@ -171,7 +171,8 @@ extension AppModel {
         analysis.mods = deduped.sorted { ($0.installed == nil ? 0 : 1, -$0.occurrences) < ($1.installed == nil ? 0 : 1, -$1.occurrences) }
 
         // 3. Missing locations/NPCs from the log, if it's from this save.
-        if let log = try? SMAPILog.load(from: SMAPILog.latestLogURL), log.loadedSaveID == save.id {
+        let log = try? await Task.detached { try SMAPILog.load(from: SMAPILog.latestLogURL) }.value
+        if let log, log.loadedSaveID == save.id {
             analysis.logCoversSave = true
             let groups = SaveAnalyzer.group(log.unknownLocations)
             progress(String(localized: "Matching \(groups.count) groups of missing content on Nexus…"))
@@ -199,7 +200,8 @@ extension AppModel {
 
     /// Restoring while the game runs would be overwritten on its next save.
     var isGameRunning: Bool {
-        NSWorkspace.shared.runningApplications.contains { app in
+        guard !HomeFolder.isTestRun else { return false }  // your real game isn't the test's
+        return NSWorkspace.shared.runningApplications.contains { app in
             let names = [app.localizedName, app.executableURL?.lastPathComponent].compactMap { $0 }
             return names.contains { ["Stardew Valley", "StardewValley", "StardewModdingAPI"].contains($0) }
         }
@@ -216,7 +218,9 @@ extension AppModel {
 
     func backUpSaves(_ ids: [String], label: String) async -> SaveBackup? {
         do {
-            return try await backupStore.backUp(saveIDs: ids, label: label)
+            let backup = try await backupStore.backUp(saveIDs: ids, label: label)
+            backupsRevision += 1
+            return backup
         } catch {
             show("Backup Failed", detail: error.localizedDescription)
             return nil
@@ -262,7 +266,7 @@ extension AppModel {
     func backUpSavesIfModsChanged() async -> Bool {
         guard Preferences.bool(Preferences.backupBeforePlay, default: true), !isGameRunning else { return true }
         let fingerprint = enabledModsFingerprint
-        let defaults = UserDefaults.standard
+        let defaults = Preferences.store
         guard defaults.string(forKey: Preferences.lastPlayedModSet) != fingerprint else { return true }
 
         let store = backupStore
@@ -276,6 +280,7 @@ extension AppModel {
         do {
             try await store.backUp(saveIDs: ids, label: String(localized: "Before playing with changed mods"))
             try? await store.prune(labels: Self.beforePlayLabels, keep: 5)
+            backupsRevision += 1
             defaults.set(fingerprint, forKey: Preferences.lastPlayedModSet)
             showStatusResult(String(localized: "Your mods changed, so your saves were backed up before playing (Saves → Backups)"))
             return true

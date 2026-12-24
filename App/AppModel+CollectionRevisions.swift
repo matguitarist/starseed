@@ -35,7 +35,7 @@ extension AppModel {
 
     private func notifyAboutNewRevisions(_ fresh: [(profile: String, revision: CollectionRevision)]) {
         guard Preferences.bool(Preferences.notifyUpdates, default: true) else { return }
-        var announced = UserDefaults.standard.stringArray(forKey: Preferences.notifiedRevisions) ?? []
+        var announced = Preferences.store.stringArray(forKey: Preferences.notifiedRevisions) ?? []
         for (profile, revision) in fresh {
             let key = "\(revision.collection.slug)@\(revision.revisionNumber)"
             guard !announced.contains(key) else { continue }
@@ -52,7 +52,7 @@ extension AppModel {
                 try? await center.add(request)
             }
         }
-        UserDefaults.standard.set(Array(announced.suffix(200)), forKey: Preferences.notifiedRevisions)
+        Preferences.store.set(Array(announced.suffix(200)), forKey: Preferences.notifiedRevisions)
     }
 
     /// One click: puts the profile in use with the new revision's mods, downloads what's missing or older,
@@ -69,11 +69,7 @@ extension AppModel {
         if !needed.isEmpty, nexusAccount.user == nil {
             return show("Nexus API Key Needed", "Add your personal Nexus Mods API key in Settings → Nexus Mods to download mods.")
         }
-        if name == revision.collection.name {
-            useCollectionProfile(revision, mods: required)
-        } else {
-            profileCollections[name]?.revision = revision.revisionNumber
-        }
+        guard useCollectionProfile(revision, mods: required, profile: name) else { return }
         installCollection(needed)
     }
 

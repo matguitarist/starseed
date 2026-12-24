@@ -184,20 +184,31 @@ struct ModDetailView: View {
         let present = model.enabledIDs.contains(uniqueID.lowercased())
         let installedButOff = model.mods.contains { !$0.isEnabled && $0.uniqueID.caseInsensitiveCompare(uniqueID) == .orderedSame }
         let record = model.record(forDependency: uniqueID)
-        let icon = present ? "checkmark.circle.fill" : (required ? "xmark.circle.fill" : "circle.dashed")
-        let color: Color = present ? .green : (required ? .red : .secondary)
+        let outdated = mod.outdatedDependencies.first { $0.uniqueID.caseInsensitiveCompare(uniqueID) == .orderedSame }
+        let installed = outdated == nil ? nil : model.installedMod(uniqueID: uniqueID)
+        let icon = outdated != nil ? "exclamationmark.circle.fill" : present ? "checkmark.circle.fill" : (required ? "xmark.circle.fill" : "circle.dashed")
+        let color: Color = outdated != nil ? .orange : present ? .green : (required ? .red : .secondary)
         return HStack(spacing: 6) {
             Image(systemName: icon).foregroundStyle(color)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 4) {
-                    Text(record?.name ?? uniqueID).textSelection(.enabled)
+                    Text(record?.name ?? model.installedMod(uniqueID: uniqueID)?.displayName ?? uniqueID).textSelection(.enabled)
                     if let nexusID = record?.nexusID { NexusIDLink(modID: nexusID) }
                 }
                 if let note {
                     Text(note).font(.caption).foregroundStyle(.secondary)
                 }
+                if let minimum = outdated?.minimumVersion, let installed {
+                    Text("Needs \(minimum) or later; you have \(installed.version)")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
             }
             Spacer(minLength: 4)
+            if let installed, model.nexusID(for: installed) != nil {
+                Button("Update") { model.updateRequirement(installed) }
+                    .controlSize(.small)
+            }
             if !present {
                 if !installedButOff, record?.nexusID == nil, let page = record?.downloadPage {
                     DownloadPageButton(page: page, site: record?.downloadSite)
@@ -233,7 +244,7 @@ struct ModDetailView: View {
                                 .compactMap { $0 }.joined(separator: " · "))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                            if let description = file.description?.strippingNexusMarkup, !description.isEmpty {
+                            if let description = file.description?.plainNexusText, !description.isEmpty {
                                 Text(description).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                             }
                         }

@@ -14,7 +14,7 @@ public enum AppConstants {
 
     /// Default Steam install location for Stardew Valley on macOS. Matches
     /// SMAPI's own "Mods go here: ..." log line, so it's a safe first guess.
-    public static let defaultSteamModsURL = URL.homeDirectory.appending(
+    public static let defaultSteamModsURL = HomeFolder.url.appending(
         path: "Library/Application Support/Steam/steamapps/common/Stardew Valley/Contents/MacOS/Mods",
         directoryHint: .isDirectory
     )
@@ -23,7 +23,7 @@ public enum AppConstants {
 public struct ConfigStore: Sendable {
     public let directory: URL
 
-    public static let defaultDirectory = URL.applicationSupportDirectory
+    public static let defaultDirectory = HomeFolder.applicationSupport
         .appending(path: "StardewModManager", directoryHint: .isDirectory)
 
     public init(directory: URL = ConfigStore.defaultDirectory) {
@@ -33,6 +33,7 @@ public struct ConfigStore: Sendable {
     private var configURL: URL { directory.appending(path: "config.json") }
     private var profilesURL: URL { directory.appending(path: "profiles.json") }
     private var saveLinksURL: URL { directory.appending(path: "save-links.json") }
+    private var pendingSettingsURL: URL { directory.appending(path: "pending-settings.json") }
 
     // MARK: Mods folder
 
@@ -91,6 +92,29 @@ public struct ConfigStore: Sendable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try write(try encoder.encode(links), to: saveLinksURL)
+    }
+
+    // MARK: Pending settings
+
+    /// Settings (config.json text) from an imported profile for mods that
+    /// aren't installed yet, by lowercased UniqueID: written once they are.
+    public func loadPendingSettings() -> [String: String] {
+        guard let data = try? Data(contentsOf: pendingSettingsURL),
+              let settings = try? JSONDecoder().decode([String: String].self, from: data)
+        else { return [:] }
+        return settings
+    }
+
+    public func savePendingSettings(_ settings: [String: String]) throws {
+        guard !settings.isEmpty else {
+            if FileManager.default.fileExists(atPath: pendingSettingsURL.path(percentEncoded: false)) {
+                try FileManager.default.removeItem(at: pendingSettingsURL)
+            }
+            return
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try write(try encoder.encode(settings), to: pendingSettingsURL)
     }
 
     private func write(_ data: Data, to url: URL) throws {

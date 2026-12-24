@@ -52,7 +52,7 @@ struct CollectionSheet: View {
                 }
                 .foregroundStyle(.secondary)
                 if let summary = collection?.summary {
-                    Text(summary.strippingNexusMarkup).font(.callout).lineLimit(3)
+                    Text(summary.plainNexusText).font(.callout).lineLimit(3)
                 }
                 if let collection {
                     CollectionStats(collection: collection)
@@ -214,7 +214,7 @@ struct CollectionSheet: View {
                 .keyboardShortcut(.cancelAction)
             Button(installTitle) {
                 if intoNewProfile, let revision {
-                    model.useCollectionProfile(revision, mods: includedMods)
+                    guard model.useCollectionProfile(revision, mods: includedMods) else { return dismiss() }
                 }
                 model.installCollection(modsToInstall + (smapiRowNeedingInstall.map { [$0] } ?? []))
                 if let revision { model.markInstalled(revision) }

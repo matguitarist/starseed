@@ -37,6 +37,8 @@ import Testing
 
     @Test func cleansHTML() {
         #expect(Changelog.clean("<b>Fixed</b> crash &amp; freeze<br />") == "Fixed crash & freeze")
+        #expect(Changelog.clean("Fixed damage < 5 and <i>speed</i> > 3") == "Fixed damage < 5 and speed > 3")
+        #expect(Changelog.clean("Use &amp;lt;b&amp;gt; as is") == "Use &lt;b&gt; as is")
         #expect(Changelog.clean("* Added Leah's &quot;art&quot;") == "Added Leah's \"art\"")
     }
 }

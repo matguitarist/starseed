@@ -93,6 +93,22 @@ final class MockNexus: URLProtocol, @unchecked Sendable {
         #expect(MockNexus.requests[2].method == "DELETE")
     }
 
+    @Test func readsSeveralModsFilesInOneRequest() async throws {
+        MockNexus.responses["POST /v2/graphql"] = (200, """
+        {"data":{"m1915":[{"fileId":1,"name":"Old","version":"1.0","category":"OLD_VERSION","sizeInBytes":"5","date":1,"description":null},
+                          {"fileId":2,"name":"Main","version":"2.0","category":"MAIN","sizeInBytes":"5","date":2,"description":null}],
+                 "m5":[]}}
+        """)
+        let files = try await MockNexus.client().files(forMods: [1915, 5, 1915])
+        #expect(files[1915]?.map(\.fileId) == [2, 1])
+        #expect(files[5]?.isEmpty == true)
+        #expect(MockNexus.requests.count == 1)
+
+        MockNexus.requests = []
+        _ = try await MockNexus.client().files(forMods: Array(1...(NexusClient.fileListsPerRequest + 1)))
+        #expect(MockNexus.requests.count == 2)
+    }
+
     @Test func surfacesNexusRefusals() async {
         MockNexus.responses["POST /v1/games/stardewvalley/mods/5/endorse.json"] = (403, #"{"message":"NOT_DOWNLOADED_MOD"}"#)
         await #expect(throws: NexusError.self) { try await MockNexus.client().endorse(modID: 5, version: nil) }

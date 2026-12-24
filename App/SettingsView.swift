@@ -34,7 +34,7 @@ enum AppTheme: String, CaseIterable {
     case system, light, dark
 
     static var current: AppTheme {
-        UserDefaults.standard.string(forKey: Preferences.theme).flatMap(AppTheme.init) ?? .system
+        Preferences.store.string(forKey: Preferences.theme).flatMap(AppTheme.init) ?? .system
     }
 
     var title: LocalizedStringKey {
@@ -241,9 +241,7 @@ private struct NexusSettings: View {
     @State private var keyDraft = ""
     @State private var revealKey = false
     @State private var changingKey = false
-    @State private var isDefaultHandler = false
 
-    private static let nxmProbe = URL(string: "nxm://stardewvalley/mods/1/files/1")!
 
     var body: some View {
         Form {
@@ -339,26 +337,11 @@ private struct NexusSettings: View {
         }
     }
 
-
     private func save() {
         let key = keyDraft
         keyDraft = ""
         changingKey = false
         Task { await model.setNexusAPIKey(key) }
-    }
-
-    private func refreshHandlerStatus() {
-        let handler = NSWorkspace.shared.urlForApplication(toOpen: Self.nxmProbe)
-        isDefaultHandler = handler?.standardizedFileURL == Bundle.main.bundleURL.standardizedFileURL
-    }
-
-    private func makeDefaultHandler() async {
-        do {
-            try await NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpenURLsWithScheme: "nxm")
-        } catch {
-            model.show("Couldn’t Change Default App", detail: error.localizedDescription)
-        }
-        refreshHandlerStatus()
     }
 }
 
@@ -400,7 +383,7 @@ struct AppLanguage: Hashable {
 
     /// The language macOS would pick for the app, by name ("Français").
     static var systemName: String {
-        let global = UserDefaults(suiteName: UserDefaults.globalDomain)?.stringArray(forKey: key) ?? Locale.preferredLanguages
+        let global = UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?[key] as? [String] ?? Locale.preferredLanguages
         let code = Bundle.preferredLocalizations(from: available.compactMap(\.code), forPreferences: global).first ?? "en"
         return AppLanguage(code: code).name
     }

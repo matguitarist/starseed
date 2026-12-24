@@ -10,6 +10,7 @@ extension ModStatus {
         case .disabled: String(localized: "Disabled")
         case .missingDependency: String(localized: "Missing dependency")
         case .needsNewerSMAPI: String(localized: "Needs newer SMAPI")
+        case .outdatedDependency: String(localized: "Requirement too old")
         case .duplicate: String(localized: "Duplicate")
         case .missingManifest: String(localized: "Missing manifest")
         case .manifestError: String(localized: "Manifest error")

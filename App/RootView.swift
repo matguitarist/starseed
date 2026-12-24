@@ -161,7 +161,7 @@ private struct Sidebar: View {
                     .badge(model.modsWithUpdates.count)
                     .tag(SidebarItem.updates)
                 Label("Requirements", systemImage: "puzzlepiece.extension")
-                    .badge(model.missingDependencies.count)
+                    .badge(model.missingDependencies.count + model.outdatedDependencies.count)
                     .tag(SidebarItem.requirements)
             }
             Section("Get Mods") {
@@ -190,6 +190,7 @@ private struct Sidebar: View {
                                 .buttonStyle(.plain)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                                .padding(.trailing, 8)  // clear of the sidebar's edge
                         }
                     }
                 }

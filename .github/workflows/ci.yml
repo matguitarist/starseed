@@ -17,6 +17,11 @@ jobs:
       - name: Xcode version
         run: xcodebuild -version
 
+      - name: Script syntax
+        run: |
+          for script in build.sh tools/*.sh; do zsh -n "$script"; done
+          python3 -m py_compile tools/*.py
+
       - name: Core tests
         run: swift test --package-path ModManagerCore
 

@@ -44,6 +44,17 @@ final class ImageCache {
         loading[key] = nil
         return image
     }
+
+    /// Shows a view's picture: the cached one at once, or the downloaded one
+    /// unless the view has moved on to another picture meanwhile.
+    func load(_ url: URL?, maxPixels: Int, show: (CGImage?) -> Void) async {
+        guard let url else { return show(nil) }
+        let hit = cached(url, maxPixels: maxPixels)
+        show(hit)
+        guard hit == nil else { return }
+        let image = await image(for: url, maxPixels: maxPixels)
+        if !Task.isCancelled { show(image) }
+    }
 }
 
 /// A mod picture from Nexus, filling its frame; a puzzle piece meanwhile
@@ -51,6 +62,7 @@ final class ImageCache {
 struct ModPicture: View {
     let url: URL?
     var cornerRadius: CGFloat = 4
+    var maxPixels = 256
     @State private var image: CGImage?
 
     var body: some View {
@@ -71,9 +83,7 @@ struct ModPicture: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
         .task(id: url) {
-            guard let url else { image = nil; return }
-            image = ImageCache.shared.cached(url, maxPixels: 256)
-            if image == nil { image = await ImageCache.shared.image(for: url, maxPixels: 256) }
+            await ImageCache.shared.load(url, maxPixels: maxPixels) { image = $0 }
         }
     }
 }
@@ -127,8 +137,7 @@ struct ShapedPicture: View {
             }
         }
         .task(id: url) {
-            image = ImageCache.shared.cached(url, maxPixels: 1024)
-            if image == nil { image = await ImageCache.shared.image(for: url, maxPixels: 1024) }
+            await ImageCache.shared.load(url, maxPixels: 1024) { image = $0 }
         }
     }
 }
@@ -159,9 +168,7 @@ struct FittedPicture: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
             .task(id: url) {
-                guard let url else { image = nil; return }
-                image = ImageCache.shared.cached(url, maxPixels: 512)
-                if image == nil { image = await ImageCache.shared.image(for: url, maxPixels: 512) }
+                await ImageCache.shared.load(url, maxPixels: 512) { image = $0 }
             }
     }
 }

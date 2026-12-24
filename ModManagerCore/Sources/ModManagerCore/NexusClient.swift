@@ -346,9 +346,35 @@ public struct NexusClient: Sendable {
             """,
             variables: ["modId": String(modID), "gameId": String(Self.gameID)]
         )
-        return response.modFiles.sorted {
-            ($0.categoryOrder, -$0.date) < ($1.categoryOrder, -$1.date)
+        return Self.sorted(response.modFiles)
+    }
+
+    /// Mods asked for in one `files(forMods:)` request.
+    public static let fileListsPerRequest = 25
+
+    /// The files of several mods, by mod number, with one request per
+    /// `fileListsPerRequest` mods instead of one each. A mod Nexus doesn't
+    /// know has an empty list.
+    public func files(forMods ids: [Int]) async throws -> [Int: [NexusFile]] {
+        var result: [Int: [NexusFile]] = [:]
+        let unique = Array(Set(ids)).sorted()
+        for start in stride(from: 0, to: unique.count, by: Self.fileListsPerRequest) {
+            let chunk = unique[start..<min(start + Self.fileListsPerRequest, unique.count)]
+            let fields = chunk.map {
+                "m\($0): modFiles(modId: \"\($0)\", gameId: \"\(Self.gameID)\") { fileId name version category sizeInBytes date description }"
+            }
+            let response: [String: [NexusFile]?] = try await graphQL("query FileLists { \(fields.joined(separator: " ")) }", variables: [:])
+            for id in chunk {
+                guard let files = response["m\(id)"] ?? nil else { continue }
+                result[id] = Self.sorted(files)
+            }
         }
+        return result
+    }
+
+    /// Main files first, newest first within a section.
+    private static func sorted(_ files: [NexusFile]) -> [NexusFile] {
+        files.sorted { ($0.categoryOrder, -$0.date) < ($1.categoryOrder, -$1.date) }
     }
 
     // MARK: Account + downloads (REST, key needed)

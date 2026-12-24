@@ -10,10 +10,11 @@ struct RequirementsView: View {
 
     var body: some View {
         let missing = model.missingDependencies
+        let outdated = model.outdatedDependencies
         let confirmed = missing.filter(model.isConfirmed)
         let unlisted = missing.filter { !model.isConfirmed($0) }
         Group {
-            if missing.isEmpty {
+            if missing.isEmpty, outdated.isEmpty {
                 ContentUnavailableView(
                     "All Requirements Installed",
                     systemImage: "checkmark.seal",
@@ -21,6 +22,13 @@ struct RequirementsView: View {
                 )
             } else {
                 List {
+                    if !outdated.isEmpty {
+                        Section {
+                            ForEach(outdated) { OutdatedRequirementRow(requirement: $0) }
+                        } header: {
+                            Text("Too old for the mods that need them")
+                        }
+                    }
                     if !confirmed.isEmpty {
                         Section {
                             ForEach(confirmed) { RequirementRow(dependency: $0) }
@@ -104,6 +112,45 @@ private struct RequirementRow: View {
         }
         .padding(.vertical, 4)
         .help(dependency.uniqueID)
+    }
+}
+
+/// A requirement that's on, but in a version SMAPI refuses.
+private struct OutdatedRequirementRow: View {
+    @AppModelEnvironment private var model
+    let requirement: OutdatedDependency
+
+    var body: some View {
+        let mod = requirement.installed
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.up.circle")
+                .font(.title2)
+                .foregroundStyle(.orange)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(mod.displayName).font(.headline)
+                    if let nexusID = model.nexusID(for: mod) { NexusIDLink(modID: nexusID) }
+                }
+                Text("Needed by \(model.describeNeeding(requirement.requiredBy))")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .help(model.describeNeedingParts(requirement.requiredBy))
+                Text("Needs \(requirement.minimumVersion) or later; you have \(mod.version)")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+            Spacer()
+            if model.activity(for: [mod]) != nil {
+                ActivityCell(mods: [mod]).frame(width: 180)
+            } else if model.nexusID(for: mod) != nil {
+                Button("Update") { model.updateRequirement(mod) }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(.vertical, 4)
+        .help(mod.uniqueID)
     }
 }
 

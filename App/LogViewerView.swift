@@ -17,7 +17,7 @@ extension LogViewerModel {
                     .init(String(localized: "Crash Log"), url: SMAPILog.crashLogURL)],
             folder: SMAPILog.defaultFolder,
             parser: SMAPILog.parser(describe: { SMAPIInsightText.describe($0, names: names) })))
-        model.showInspector = UserDefaults.standard.object(forKey: "showLoadedMods") as? Bool ?? true
+        model.showInspector = Preferences.store.object(forKey: "showLoadedMods") as? Bool ?? true
         return model
     }
 }
@@ -52,7 +52,7 @@ struct LogViewerView: View {
             }
             .task(id: documentKey) { await updateFacts() }
             .onChange(of: log.showInspector) { _, shown in
-                UserDefaults.standard.set(shown, forKey: "showLoadedMods")
+                Preferences.store.set(shown, forKey: "showLoadedMods")
             }
     }
 

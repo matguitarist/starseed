@@ -25,7 +25,7 @@ public struct ModArchive: Sendable {
     public init(
         directory: URL = ModArchive.defaultDirectory,
         keep: Int = 3,
-        recycle: @escaping @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
+        recycle: @escaping @Sendable (URL) throws -> Void = HomeFolder.recycle
     ) {
         self.directory = directory
         self.keep = keep
@@ -39,8 +39,10 @@ public struct ModArchive: Sendable {
         return formatter
     }()
 
-    /// Moves a mod folder into the archive (out of Mods), then prunes old versions.
-    public func store(_ modFolder: URL) throws {
+    /// Moves a mod folder into the archive (out of Mods), then prunes old
+    /// versions. Returns where the mod now is.
+    @discardableResult
+    public func store(_ modFolder: URL) throws -> URL {
         let mod = ManifestParser.parse(modFolder: modFolder)
         let key = Self.key(for: mod.uniqueID.isEmpty ? mod.bareFolderName : mod.uniqueID)
         let safeVersion = mod.version.replacingOccurrences(of: "/", with: "-")
@@ -53,8 +55,15 @@ public struct ModArchive: Sendable {
         }
         try fm.createDirectory(at: slot, withIntermediateDirectories: true)
         // Store under the enabled name so a restore doesn't carry a stale dot.
-        try fm.moveItem(at: modFolder, to: slot.appending(path: mod.bareFolderName, directoryHint: .isDirectory))
-        try prune(key: key)
+        let stored = slot.appending(path: mod.bareFolderName, directoryHint: .isDirectory)
+        do {
+            try fm.moveItem(at: modFolder, to: stored)
+        } catch {
+            try? fm.removeItem(at: slot)
+            throw error
+        }
+        prune(key: key)
+        return stored
     }
 
     /// Archived versions of a mod, newest first.
@@ -82,26 +91,35 @@ public struct ModArchive: Sendable {
         // Move the archived copy out first: archiving the installed version can prune it.
         let staging = fm.temporaryDirectory.appending(path: "sdv_revert_\(UUID().uuidString)", directoryHint: .isDirectory)
         try fm.moveItem(at: version.folder, to: staging)
+        let replaced: URL
         do {
-            try store(destination)
+            replaced = try store(destination)
         } catch {
             try? fm.moveItem(at: staging, to: version.folder)
             throw error
         }
-        try fm.moveItem(at: staging, to: destination)
+        do {
+            try fm.moveItem(at: staging, to: destination)
+        } catch {
+            try? fm.moveItem(at: replaced, to: destination)
+            try? fm.moveItem(at: staging, to: version.folder)
+            throw error
+        }
         try? fm.removeItem(at: version.folder.deletingLastPathComponent())  // empty slot
         if let config {
             try config.write(to: destination.appending(path: "config.json"))
         }
     }
 
-    private func prune(key: String) throws {
+    /// Old versions that can't be removed stay: the mod is already stored, and
+    /// failing here would stop its update halfway.
+    private func prune(key: String) {
         let fm = FileManager.default
         let folder = directory.appending(path: key, directoryHint: .isDirectory)
         let slots = ((try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
             .sorted { $0.lastPathComponent > $1.lastPathComponent }  // timestamps sort newest first
         for slot in slots.dropFirst(keep) {
-            try recycle(slot)
+            try? recycle(slot)
         }
     }
 

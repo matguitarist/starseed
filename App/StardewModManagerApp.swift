@@ -1,5 +1,6 @@
 import AppKit
 import AppShellUpdates
+import AppTestKit
 import ModManagerCore
 import SwiftUI
 import UserNotifications
@@ -33,22 +34,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 }
 
 @main
+enum Main {
+    static func main() {
+        // A test run outside /tmp stops here, before anything is read.
+        _ = TestRun.store()
+        StardewModManagerApp.main()
+    }
+}
+
 struct StardewModManagerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.shared
     private let appUpdater = AppUpdater.shared
-    @AppStorage(Preferences.showMenuBarIcon) private var showMenuBarIcon = true
+    @AppStorage(Preferences.showMenuBarIcon, store: Preferences.store) private var showMenuBarIcon = true
+
+    @Environment(\.openSettings) private var openSettings
 
     var body: some Scene {
         Window("Starseed", id: "main") {
             RootView()
                 .environment(model)
+                .defaultAppStorage(Preferences.store)
                 .whatsNew(app: "Starseed", repository: "matguitarist/starseed")
                 .frame(minWidth: 1080, minHeight: 560)
                 .task {
                     model.start()
-                    model.startBackgroundChecks()
-                    model.startWatchingGame()
+                    SelfTest.runIfRequested(model: model)
+                    Snapshot.runIfRequested(model: model) { openSettings() }
                     appDelegate.openFromNotification = { [model] target in
                         switch target {
                         case "log": model.openLogFromNotification(crash: false)
@@ -89,6 +101,7 @@ struct StardewModManagerApp: App {
         Window("Nexus Mods", id: BrowserWindow.id) {
             BrowserView()
                 .environment(model)
+                .defaultAppStorage(Preferences.store)
                 .frame(minWidth: 700, minHeight: 500)
         }
         .defaultSize(width: 1180, height: 820)
@@ -96,6 +109,7 @@ struct StardewModManagerApp: App {
         MenuBarExtra(isInserted: $showMenuBarIcon) {
             MenuBarContent()
                 .environment(model)
+                .defaultAppStorage(Preferences.store)
         } label: {
             // The number of mod updates next to the leaf, when there are some.
             let updates = model.modsWithUpdates.count
@@ -111,6 +125,7 @@ struct StardewModManagerApp: App {
             SettingsView()
                 .opensWebLinksInApp()  // must be inside .environment(model): it reads the model
                 .environment(model)
+                .defaultAppStorage(Preferences.store)
         }
     }
 }

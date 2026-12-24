@@ -9,10 +9,13 @@ import Foundation
 public struct Dependency: Hashable, Sendable {
     public var uniqueID: String
     public var isRequired: Bool
+    /// The oldest version of it that works; SMAPI refuses the mod with an older one, even when it's optional.
+    public var minimumVersion: String?
 
-    public init(uniqueID: String, isRequired: Bool = true) {
+    public init(uniqueID: String, isRequired: Bool = true, minimumVersion: String? = nil) {
         self.uniqueID = uniqueID
         self.isRequired = isRequired
+        self.minimumVersion = minimumVersion
     }
 }
 
@@ -20,6 +23,7 @@ public enum ModStatus: String, Sendable, CaseIterable {
     case enabled = "Enabled"
     case disabled = "Disabled"
     case missingDependency = "Missing dependency"
+    case outdatedDependency = "Requirement too old"
     case needsNewerSMAPI = "Needs newer SMAPI"
     case duplicate = "Duplicate"
     case missingManifest = "Missing manifest"
@@ -34,11 +38,16 @@ public struct ModInfo: Identifiable, Hashable, Sendable {
     public var description = ""
     public var uniqueID = ""
     public var contentPackFor: String?
+    /// The oldest version of `contentPackFor` the pack works with.
+    public var contentPackMinimumVersion: String?
     public var dependencies: [Dependency] = []
     public var updateKeys: [String] = []
     public var hasManifest = true
     public var parseError: String?
     public var missingDependencies: [String] = []  // filled in by ModManager.scan()
+    /// Requirements that are on but older than this mod needs, so SMAPI
+    /// doesn't load it. Filled in by ModManager.scan().
+    public var outdatedDependencies: [Dependency] = []
     public var minimumApiVersion: String?          // minimum SMAPI version from the manifest
     public var needsNewerSMAPI = false             // set by the app once SMAPI's version is known
     /// Folders between Mods/ and this mod's folder ("Expansions" for
@@ -56,6 +65,12 @@ public struct ModInfo: Identifiable, Hashable, Sendable {
     public var id: String { relativePath }
 
     public var relativePath: String { (containerPath + [folderName]).joined(separator: "/") }
+
+    /// The path without the "disabled" dots: stays the same when the mod (or
+    /// a folder it's in) is enabled or disabled.
+    public var barePath: String {
+        (containerPath + [folderName]).map { String($0.drop { $0 == "." }) }.joined(separator: "/")
+    }
 
     /// Current folder name, e.g. ".CJBCheats" if disabled.
     public var folderName: String { folderURL.lastPathComponent }
@@ -97,6 +112,7 @@ public struct ModInfo: Identifiable, Hashable, Sendable {
         if isDuplicate { return .duplicate }
         if !missingDependencies.isEmpty { return .missingDependency }
         if needsNewerSMAPI && isEnabled { return .needsNewerSMAPI }
+        if !outdatedDependencies.isEmpty && isEnabled { return .outdatedDependency }
         return isEnabled ? .enabled : .disabled
     }
 }
@@ -129,13 +145,14 @@ public enum ManifestParser {
         mod.description = manifest.string("Description") ?? ""
         mod.uniqueID = manifest.string("UniqueID") ?? ""
         mod.contentPackFor = manifest.object("ContentPackFor")?.string("UniqueID")
+        mod.contentPackMinimumVersion = manifest.object("ContentPackFor")?.string("MinimumVersion")
         mod.updateKeys = (manifest["UpdateKeys"] as? [Any])?.compactMap { $0 as? String } ?? []
         mod.minimumApiVersion = manifest.string("MinimumApiVersion")
         mod.dependencies = (manifest["Dependencies"] as? [Any] ?? []).compactMap { entry in
             guard let dict = entry as? [String: Any] else { return nil }
             let dep = CaseInsensitiveJSON(dict)
             guard let id = dep.string("UniqueID"), !id.isEmpty else { return nil }
-            return Dependency(uniqueID: id, isRequired: dep["IsRequired"] as? Bool ?? true)
+            return Dependency(uniqueID: id, isRequired: dep["IsRequired"] as? Bool ?? true, minimumVersion: dep.string("MinimumVersion"))
         }
         return mod
     }

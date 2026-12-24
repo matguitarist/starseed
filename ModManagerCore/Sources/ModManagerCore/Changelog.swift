@@ -3,6 +3,7 @@
 // or per file (GraphQL); many use only one of the two.
 
 import Foundation
+import NexusKit
 
 public struct ChangelogEntry: Hashable, Sendable {
     public let version: String
@@ -66,21 +67,17 @@ public enum Changelog {
         version.trimmingCharacters(in: .whitespaces).trimmingPrefix("v").trimmingPrefix("V").description
     }
 
-    /// Nexus changelog lines can hold BBCode-ish HTML: "<br />", "&amp;", "<b>".
+    /// Nexus text without its BBCode, HTML tags and entities; line breaks stay.
+    public static func plainText(_ text: String) -> String {
+        text.replacing(/<br\s*\/?>/.ignoresCase(), with: "\n")
+            // Tags ("<b>", "</b>"), not every "<": "damage < 5" is text.
+            .replacing(/<\/?[A-Za-z][^<>]*>/, with: "")
+            .strippingNexusMarkup
+    }
+
+    /// One changelog line: they can hold BBCode-ish HTML too.
     static func clean(_ line: String) -> String {
-        var text = line.replacingOccurrences(of: "<br />", with: " ")
-            .replacingOccurrences(of: "<br/>", with: " ")
-            .replacingOccurrences(of: "<br>", with: " ")
-        // Drop tags.
-        var out = ""
-        var inTag = false
-        for char in text {
-            if char == "<" { inTag = true } else if char == ">" && inTag { inTag = false } else if !inTag { out.append(char) }
-        }
-        text = out
-        for (entity, char) in [("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&#039;", "'"), ("&nbsp;", " ")] {
-            text = text.replacingOccurrences(of: entity, with: char)
-        }
+        var text = plainText(line).replacingOccurrences(of: "\n", with: " ")
         // "- Fixed X" / "* Fixed X": the UI draws its own bullets.
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         while let first = text.first, first == "-" || first == "*" || first == "•" {

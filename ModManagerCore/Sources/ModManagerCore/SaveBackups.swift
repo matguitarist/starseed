@@ -39,7 +39,7 @@ public struct SaveBackupStore: Sendable {
         directory: URL = SaveBackupStore.defaultDirectory,
         gameFolder: URL? = nil,
         savesFolder: URL = SaveGame.defaultFolder,
-        recycle: @escaping @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
+        recycle: @escaping @Sendable (URL) throws -> Void = HomeFolder.recycle
     ) {
         self.directory = directory
         self.smapiDirectory = gameFolder?.appending(path: "save-backups", directoryHint: .isDirectory)

@@ -19,6 +19,10 @@ struct BrowseView: View {
         let includeAdult: Bool
     }
 
+    private var searchKey: SearchKey {
+        SearchKey(query: submittedQuery, sort: sort, includeAdult: showAdultContent)
+    }
+
     var body: some View {
         content
             .navigationTitle("Browse Nexus")
@@ -61,7 +65,7 @@ struct BrowseView: View {
                 try? await Task.sleep(for: .milliseconds(450))
                 if !Task.isCancelled, NexusClient.modID(fromLinkOrNumber: query) == nil { submittedQuery = query }
             }
-            .task(id: SearchKey(query: submittedQuery, sort: sort, includeAdult: showAdultContent)) {
+            .task(id: searchKey) {
                 await load(reset: true)
             }
     }
@@ -106,16 +110,19 @@ struct BrowseView: View {
     }
 
     private func load(reset: Bool) async {
+        // The search can change while Nexus answers: an answer to the old one
+        // is dropped, and the new one's progress is left alone.
+        let search = searchKey
         isLoading = true
-        defer { isLoading = false }
+        defer { if search == searchKey { isLoading = false } }
         do {
             let page = try await model.nexusClient.searchMods(
-                query: submittedQuery,
-                sort: sort,
-                includeAdult: showAdultContent,
+                query: search.query,
+                sort: search.sort,
+                includeAdult: search.includeAdult,
                 offset: reset ? 0 : results.count
             )
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, search == searchKey else { return }
             if reset {
                 results = page.mods
             } else {
@@ -127,7 +134,12 @@ struct BrowseView: View {
         } catch is CancellationError {
         } catch let urlError as URLError where urlError.code == .cancelled {
         } catch {
+            guard search == searchKey else { return }
             self.error = error.localizedDescription
+            if reset {  // the old search's results aren't this one's
+                results = []
+                totalCount = 0
+            }
         }
     }
 }
@@ -138,13 +150,8 @@ struct NexusModRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            AsyncImage(url: mod.thumbnailURL) { image in
-                image.resizable().aspectRatio(contentMode: .fill)
-            } placeholder: {
-                Rectangle().fill(.quaternary)
-            }
-            .frame(width: 112, height: 63)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            ModPicture(url: mod.thumbnailURL, cornerRadius: 6)
+                .frame(width: 112, height: 63)
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
@@ -156,7 +163,7 @@ struct NexusModRow: View {
                     Text("by \(author)").font(.caption).foregroundStyle(.secondary)
                 }
                 if let summary = mod.summary {
-                    Text(summary.strippingNexusMarkup)
+                    Text(summary.plainNexusText)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)

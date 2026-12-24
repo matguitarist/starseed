@@ -15,7 +15,7 @@ public struct SMAPILog: Sendable {
     public let platform: String?
 
     /// Where SMAPI writes its logs on macOS and Linux.
-    public static let defaultFolder = URL.homeDirectory.appending(path: ".config/StardewValley/ErrorLogs", directoryHint: .isDirectory)
+    public static let defaultFolder = HomeFolder.url.appending(path: ".config/StardewValley/ErrorLogs", directoryHint: .isDirectory)
     public static var latestLogURL: URL { defaultFolder.appending(path: "SMAPI-latest.txt") }
     public static var crashLogURL: URL { defaultFolder.appending(path: "SMAPI-crash.txt") }
 

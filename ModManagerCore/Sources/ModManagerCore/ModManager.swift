@@ -81,7 +81,7 @@ public struct ModManager: Sendable {
     public init(
         modsURL: URL,
         archive: ModArchive? = nil,
-        recycle: @escaping @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
+        recycle: @escaping @Sendable (URL) throws -> Void = HomeFolder.recycle
     ) {
         self.modsURL = modsURL
         self.archive = archive
@@ -171,17 +171,29 @@ public struct ModManager: Sendable {
     /// for) that isn't present & enabled. Disabled mods aren't flagged, since
     /// SMAPI won't load them anyway.
     static func markMissingDependencies(_ mods: inout [ModInfo]) {
-        let enabledIDs = Set(mods.filter { $0.isEnabled && !$0.uniqueID.isEmpty }.map { $0.uniqueID.lowercased() })
+        var enabledVersions: [String: String] = [:]
+        for mod in mods where mod.isEnabled && !mod.uniqueID.isEmpty {
+            enabledVersions[mod.uniqueID.lowercased()] = mod.version
+        }
         for index in mods.indices {
-            guard mods[index].isEnabled else {
-                mods[index].missingDependencies = []
-                continue
-            }
+            mods[index].outdatedDependencies = []
             var required = mods[index].dependencies.filter(\.isRequired).map(\.uniqueID)
             if let framework = mods[index].contentPackFor {
                 required.insert(framework, at: 0)
             }
-            mods[index].missingDependencies = required.filter { !enabledIDs.contains($0.lowercased()) }
+            mods[index].missingDependencies = mods[index].isEnabled ? required.filter { enabledVersions[$0.lowercased()] == nil } : []
+            // Found for mods that are off too, so their details say it before they're turned on.
+            // SMAPI checks the version of optional ones too, when they're on.
+            var versioned = mods[index].dependencies
+            if let framework = mods[index].contentPackFor {
+                versioned.insert(Dependency(uniqueID: framework, minimumVersion: mods[index].contentPackMinimumVersion), at: 0)
+            }
+            mods[index].outdatedDependencies = versioned.filter { dependency in
+                guard let minimum = dependency.minimumVersion.flatMap(SemanticVersion.init),
+                      let installed = enabledVersions[dependency.uniqueID.lowercased()].flatMap(SemanticVersion.init)
+                else { return false }
+                return installed < minimum
+            }
         }
     }
 
@@ -189,11 +201,13 @@ public struct ModManager: Sendable {
 
     /// Rename the mod's folder to add/remove the leading dot. Enabling a mod
     /// inside a disabled folder (".Expansions/SVE") also enables that folder,
-    /// since SMAPI skips everything in it. Returns the mod's new URL.
+    /// since SMAPI skips everything in it; the other mods in it get a dot of
+    /// their own, so they stay off. Returns the mod's new URL.
     @discardableResult
     public func setEnabled(_ mod: ModInfo, _ enabled: Bool) throws -> URL {
         var parent = mod.folderURL.deletingLastPathComponent()
         if enabled && mod.isDisabledByContainer {
+            try keepOthersDisabled(whenEnabling: mod)
             parent = modsURL
             for component in mod.containerPath {
                 let current = parent.appending(path: component, directoryHint: .isDirectory)
@@ -212,6 +226,20 @@ public struct ModManager: Sendable {
         let newURL = parent.appending(path: newName, directoryHint: .isDirectory)
         try rename(current, to: newURL)
         return newURL
+    }
+
+    /// Dots the mods that only their folder keeps off, before `mod`'s folders
+    /// lose their dots.
+    private func keepOthersDisabled(whenEnabling mod: ModInfo) throws {
+        for other in try scan() where other.id != mod.id && other.isDisabledByContainer && !other.folderName.hasPrefix(".") {
+            // The folders shared with `mod` are about to be enabled; one of its own may still keep it off.
+            let shared = zip(other.containerPath, mod.containerPath).prefix { $0 == $1 }.count
+            guard other.containerPath.prefix(shared).contains(where: { $0.hasPrefix(".") }),
+                  !other.containerPath.dropFirst(shared).contains(where: { $0.hasPrefix(".") })
+            else { continue }
+            let dotted = other.folderURL.deletingLastPathComponent().appending(path: "." + other.folderName, directoryHint: .isDirectory)
+            try rename(other.folderURL, to: dotted)
+        }
     }
 
     private func rename(_ url: URL, to newURL: URL) throws {
@@ -302,6 +330,9 @@ public struct ModManager: Sendable {
     /// Copy a prepared install into Mods. When `overwrite` is false, mods that
     /// already exist are skipped. Replaced mods go to the Trash, keep their
     /// enabled/disabled state, and keep their config.json settings.
+    ///
+    /// The new copy is complete, next to Mods, before the old one is touched:
+    /// a full disk or an unreadable file leaves the installed mod as it was.
     public func commit(_ prepared: PreparedInstall, overwrite: Bool) async -> InstallResult {
         defer { prepared.discard() }
         let fm = FileManager.default
@@ -309,32 +340,48 @@ public struct ModManager: Sendable {
 
         for mod in prepared.mods {
             var destination = modsURL.appending(path: mod.name, directoryHint: .isDirectory)
-            var savedConfig: Data?
+            var replaced: URL?
 
             if let existing = mod.existing, fm.fileExists(atPath: existing.path(percentEncoded: false)) {
                 guard overwrite else {
                     result.skipped.append(mod.name)
                     continue
                 }
-                savedConfig = try? Data(contentsOf: existing.appending(path: "config.json"))
-                do {
-                    if let archive {
-                        try archive.store(existing)  // keep for "Revert"
-                    } else {
-                        try recycle(existing)
-                    }
-                } catch {
-                    result.errors.append("\(mod.name): couldn't remove old version — \(error.localizedDescription)")
-                    continue
-                }
+                replaced = existing
                 destination = existing  // preserve previous enabled/disabled state
             }
 
+            let staging = Self.stagingFolder(for: modsURL)
+            defer { try? fm.removeItem(at: staging) }
             do {
-                try fm.copyItem(at: mod.source, to: destination)
-                let configURL = destination.appending(path: "config.json")
-                if let savedConfig, !fm.fileExists(atPath: configURL.path(percentEncoded: false)) {
-                    try savedConfig.write(to: configURL)
+                try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+                let copy = staging.appending(path: destination.lastPathComponent, directoryHint: .isDirectory)
+                try fm.copyItem(at: mod.source, to: copy)
+                if let replaced {
+                    let newConfig = copy.appending(path: "config.json")
+                    if let savedConfig = try? Data(contentsOf: replaced.appending(path: "config.json")),
+                       !fm.fileExists(atPath: newConfig.path(percentEncoded: false)) {
+                        try savedConfig.write(to: newConfig)
+                    }
+                    var stored: URL?
+                    do {
+                        if let archive {
+                            stored = try archive.store(replaced)  // keep for "Revert"
+                        } else {
+                            try recycle(replaced)
+                        }
+                    } catch {
+                        result.errors.append("\(mod.name): couldn't remove old version — \(error.localizedDescription)")
+                        continue
+                    }
+                    do {
+                        try fm.moveItem(at: copy, to: destination)
+                    } catch {
+                        if let stored { try? fm.moveItem(at: stored, to: replaced) }
+                        throw error
+                    }
+                } else {
+                    try fm.moveItem(at: copy, to: destination)
                 }
                 result.installed.append(mod.name)
                 result.installedFolders.append(destination)
@@ -343,6 +390,14 @@ public struct ModManager: Sendable {
             }
         }
         return result
+    }
+
+    /// A new folder for a copy in progress, on the Mods folder's disk so that
+    /// moving it into place is a rename.
+    private static func stagingFolder(for modsURL: URL) -> URL {
+        let fm = FileManager.default
+        return (try? fm.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: modsURL, create: true))
+            ?? fm.temporaryDirectory.appending(path: "sdv_install_\(UUID().uuidString)", directoryHint: .isDirectory)
     }
 
     /// The existing folder for a mod name, whether enabled ("Name") or disabled (".Name").

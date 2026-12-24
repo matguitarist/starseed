@@ -1122,6 +1122,40 @@
         }
       }
     },
+    "Finish Finding the Broken Mod First" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe zuerst die Suche nach dem defekten Mod ab"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina antes de buscar el mod defectuoso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminez d’abord la recherche du mod défectueux"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine primeiro de procurar o mod com defeito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先完成出问题模组的查找"
+          }
+        }
+      }
+    },
     "Install what's new or newer in this revision, and add it to this profile" : {
       "localizations" : {
         "de" : {
@@ -1152,6 +1186,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安装此修订版中新增或更新的内容，并加入此配置方案"
+          }
+        }
+      }
+    },
+    "Needs %@ or later; you have %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benötigt %1$@ oder neuer; du hast %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita la versión %1$@ o posterior; tienes la %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ ou ultérieure requise ; vous avez la %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisa da versão %1$@ ou mais recente; você tem a %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 %1$@ 或更高版本；当前为 %2$@"
           }
         }
       }
@@ -1254,6 +1322,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "报告问题…"
+          }
+        }
+      }
+    },
+    "Requirement too old" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voraussetzung zu alt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requisito demasiado antiguo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prérequis trop ancien"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requisito muito antigo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前置模组版本过旧"
           }
         }
       }
@@ -1460,6 +1562,74 @@
         }
       }
     },
+    "Stop Download" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download stoppen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener la descarga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter le téléchargement"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar o download"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止下载"
+          }
+        }
+      }
+    },
+    "Take this mod out of the profile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Mod aus dem Profil entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar este mod del perfil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer ce mod du profil"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar este mod do perfil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将此模组移出配置方案"
+          }
+        }
+      }
+    },
     "The game dropped %@ from “%@” because their mods aren't installed." : {
       "localizations" : {
         "de" : {
@@ -1496,6 +1666,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由于对应模组未安装，游戏从“%2$@”中丢弃了 %1$@。"
+          }
+        }
+      }
+    },
+    "The search has some of your mods off for its test. Finish it or stop it (Game → Continue Finding a Broken Mod…), then change profiles." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Suche hat für ihren Test einige deiner Mods ausgeschaltet. Schließe sie ab oder stoppe sie (Spiel → Suche nach defektem Mod fortsetzen …) und wechsle dann das Profil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La búsqueda tiene algunos de tus mods desactivados para su prueba. Termínala o detenla (Juego → Continuar buscando el mod defectuoso…) y luego cambia de perfil."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche a désactivé certains de vos mods pour son test. Terminez-la ou arrêtez-la (Jeu → Continuer la recherche du mod défectueux…), puis changez de profil."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A busca deixou alguns dos seus mods desativados para o teste. Termine-a ou pare-a (Jogo → Continuar procurando o mod com defeito…) e depois troque de perfil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找过程为了测试关闭了部分模组。请先完成或停止查找（游戏 → 继续找出出问题的模组…），然后再切换配置方案。"
+          }
+        }
+      }
+    },
+    "Too old for the mods that need them" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu alt für die Mods, die sie brauchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiado antiguos para los mods que los necesitan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop anciens pour les mods qui en ont besoin"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigos demais para os mods que precisam deles"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本过旧，无法满足依赖它们的模组"
           }
         }
       }
@@ -4043,15 +4281,39 @@
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld faltan"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld falta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld faltan"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld manquants"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld manquant"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld manquants"
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
@@ -6957,7 +7219,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les sauvegardes"
+            "value" : "Toutes"
           }
         },
         "pt-BR" : {

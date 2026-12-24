@@ -148,7 +148,7 @@ public struct ModListStore: Sendable {
     public func delete(_ list: ModList) throws {
         let file = directory.appending(path: list.suggestedFileName)
         if FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) {
-            try FileManager.default.trashItem(at: file, resultingItemURL: nil)
+            try HomeFolder.recycle(file)
         }
     }
 }
@@ -175,6 +175,15 @@ extension ModList {
             return current?.trimmingCharacters(in: .whitespacesAndNewlines) == wanted.trimmingCharacters(in: .whitespacesAndNewlines)
                 ? nil : (mod, wanted)
         }
+    }
+
+    /// Settings for mods that aren't installed yet, by lowercased UniqueID,
+    /// to apply when they are.
+    public func pendingSettings(installed: [ModInfo]) -> [String: String] {
+        let have = Set(installed.map { $0.uniqueID.lowercased() })
+        return Dictionary(mods.compactMap { entry in
+            have.contains(entry.id) ? nil : entry.settings.map { (entry.id, $0) }
+        }, uniquingKeysWith: { first, _ in first })
     }
 
     public var settingsCount: Int { mods.filter { $0.settings != nil }.count }

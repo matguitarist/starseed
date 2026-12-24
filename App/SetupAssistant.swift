@@ -337,7 +337,7 @@ struct SetupAssistant: View {
     /// also turns the page tips off: that's someone who knows the app.
     private func skip() {
         if step == .welcome {
-            UserDefaults.standard.set(false, forKey: Preferences.showPageTips)
+            Preferences.store.set(false, forKey: Preferences.showPageTips)
         }
         if model.manager == nil, let folder = customModsFolder ?? (game ?? GameLocator().installs().first)?.appending(path: "Mods", directoryHint: .isDirectory) {
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -347,7 +347,7 @@ struct SetupAssistant: View {
     }
 
     private func finish() {
-        UserDefaults.standard.set(true, forKey: Preferences.setupCompleted)
+        Preferences.store.set(true, forKey: Preferences.setupCompleted)
         model.showSetupAssistant = false
         model.sidebarSelection = .installed
     }

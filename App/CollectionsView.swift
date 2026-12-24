@@ -19,6 +19,10 @@ struct CollectionsView: View {
         let includeAdult: Bool
     }
 
+    private var searchKey: SearchKey {
+        SearchKey(query: submittedQuery, sort: sort, includeAdult: showAdultContent)
+    }
+
     var body: some View {
         content
             .navigationTitle("Collections")
@@ -46,7 +50,7 @@ struct CollectionsView: View {
                 try? await Task.sleep(for: .milliseconds(450))
                 if !Task.isCancelled { submittedQuery = query }
             }
-            .task(id: SearchKey(query: submittedQuery, sort: sort, includeAdult: showAdultContent)) {
+            .task(id: searchKey) {
                 await load(reset: true)
             }
     }
@@ -91,16 +95,19 @@ struct CollectionsView: View {
     }
 
     private func load(reset: Bool) async {
+        // The search can change while Nexus answers: an answer to the old one
+        // is dropped, and the new one's progress is left alone.
+        let search = searchKey
         isLoading = true
-        defer { isLoading = false }
+        defer { if search == searchKey { isLoading = false } }
         do {
             let page = try await model.nexusClient.searchCollections(
-                query: submittedQuery,
-                sort: sort,
-                includeAdult: showAdultContent,
+                query: search.query,
+                sort: search.sort,
+                includeAdult: search.includeAdult,
                 offset: reset ? 0 : results.count
             )
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, search == searchKey else { return }
             if reset {
                 results = page.collections
             } else {
@@ -112,7 +119,12 @@ struct CollectionsView: View {
         } catch is CancellationError {
         } catch let urlError as URLError where urlError.code == .cancelled {
         } catch {
+            guard search == searchKey else { return }
             self.error = error.localizedDescription
+            if reset {  // the old search's results aren't this one's
+                results = []
+                totalCount = 0
+            }
         }
     }
 }
@@ -132,7 +144,7 @@ private struct CollectionRow: View {
                     Text("by \(author)").font(.caption).foregroundStyle(.secondary)
                 }
                 if let summary = collection.summary {
-                    Text(summary.strippingNexusMarkup)
+                    Text(summary.plainNexusText)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)

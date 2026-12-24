@@ -1,3 +1,4 @@
+import AppTestKit
 import FileKit
 import Foundation
 
@@ -9,14 +10,17 @@ enum Keychain {
     /// Nil only when no key was saved. A locked Keychain or a cancelled
     /// prompt throws, so the app doesn't treat a saved key as missing.
     static func readNexusAPIKey() throws -> String? {
-        try store.readString(for: account)
+        guard !TestRun.isTestRun() else { return nil }  // never the real key
+        return try store.readString(for: account)
     }
 
     static func saveNexusAPIKey(_ key: String) throws {
+        guard !TestRun.isTestRun() else { return }
         try store.set(key, for: account)
     }
 
     static func deleteNexusAPIKey() {
+        guard !TestRun.isTestRun() else { return }
         try? store.remove(account)
     }
 }

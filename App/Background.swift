@@ -1,10 +1,22 @@
 import AppKit
+import AppTestKit
 import ModManagerCore
 import SwiftUI
 import UserNotifications
 
 /// Preference keys (UserDefaults), shared by Settings, the app delegate and the model.
 enum Preferences {
+    /// The app's settings. A test run has its own, emptied at each launch, with
+    /// everything that would reach outside it (updates, notifications) off.
+    nonisolated(unsafe) static let store: UserDefaults = {
+        let name = "local.stardew-mod-manager.test"
+        guard TestRun.isTestRun(), let store = UserDefaults(suiteName: name) else { return .standard }
+        store.removePersistentDomain(forName: name)
+        store.set(true, forKey: setupCompleted)
+        for key in [showPageTips, showMenuBarIcon, autoCheckUpdates, notifyUpdates] { store.set(false, forKey: key) }
+        return store
+    }()
+
     static let autoCheckUpdates = "autoCheckUpdates"        // default on
     static let notifyUpdates = "notifyUpdates"              // default on
     static let showMenuBarIcon = "showMenuBarIcon"          // default on
@@ -24,7 +36,7 @@ enum Preferences {
     static let seenPageTips = "seenPageTips"                // [page] whose tip was dismissed
 
     static func bool(_ key: String, default value: Bool) -> Bool {
-        UserDefaults.standard.object(forKey: key) as? Bool ?? value
+        Preferences.store.object(forKey: key) as? Bool ?? value
     }
 }
 
@@ -46,9 +58,9 @@ extension AppModel {
         guard Preferences.bool(Preferences.notifyUpdates, default: true) else { return }
         let current = modsWithUpdates.compactMap { mod in update(for: mod).map { (mod, $0) } }
         let keys = current.map { "\($0.0.uniqueID.lowercased())@\($0.1.version)" }
-        let announced = Set(UserDefaults.standard.stringArray(forKey: Preferences.notifiedUpdates) ?? [])
+        let announced = Set(Preferences.store.stringArray(forKey: Preferences.notifiedUpdates) ?? [])
         let fresh = current.filter { !announced.contains("\($0.0.uniqueID.lowercased())@\($0.1.version)") }
-        UserDefaults.standard.set(keys, forKey: Preferences.notifiedUpdates)  // forget ones that were installed
+        Preferences.store.set(keys, forKey: Preferences.notifiedUpdates)  // forget ones that were installed
         guard !fresh.isEmpty else { return }
 
         let content = UNMutableNotificationContent()

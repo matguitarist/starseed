@@ -76,6 +76,7 @@ extension AppModel {
             }
         }
 
+        applyPendingSettings(to: total.installedFolders)  // from an imported profile
         refresh()
         if !total.installed.isEmpty {
             Task { await checkForUpdates() }
@@ -128,6 +129,10 @@ extension AppModel {
             install([url])
             return
         }
+        guard isReadyForLinks else {
+            pendingLinks.append(url)  // the Nexus key is still being read
+            return
+        }
         // Baldur's Gate 3 links go on to Tadpole (which passes Stardew Valley
         // links back), so either app can be the browser's nxm handler.
         if url.scheme?.lowercased() == "nxm", url.host?.lowercased() == "baldursgate3",
@@ -148,53 +153,83 @@ extension AppModel {
             show("Not a Stardew Valley Mod", "This link is for “\(link.gameDomain)”. Only Stardew Valley mods can be installed here.")
             return
         }
-        downloadAndInstall(modID: link.modID, fileID: link.fileID, title: "Nexus mod \(link.modID)", key: link.key, expires: link.expires)
+        // A page of the download queue, from the app's browser or another one.
+        let queued = browserQueue.first { $0.modID == link.modID && $0.fileID == link.fileID } ?? browserQueue.first { $0.modID == link.modID }
+        let started = downloadAndInstall(modID: link.modID, fileID: link.fileID, title: queued?.title ?? "Nexus mod \(link.modID)",
+                                         key: link.key, expires: link.expires, profile: queued?.profile)
+        if started, let queued { finishQueuedPage(queued) }
     }
 
     /// Downloads one Nexus file and installs it, replacing an older copy.
-    func downloadAndInstall(modID: Int, fileID: Int, title: String, key: String? = nil, expires: String? = nil) {
+    /// `profile` is the one it's for when that isn't the profile in use.
+    /// Returns whether the download started.
+    @discardableResult
+    func downloadAndInstall(modID: Int, fileID: Int, title: String, key: String? = nil, expires: String? = nil, profile: String? = nil) -> Bool {
         guard manager != nil else {
             show("Choose Your Mods Folder", "Pick your Mods folder before installing mods.")
-            return
+            return false
         }
         guard nexusAPIKey != nil else {
             show("Nexus API Key Needed", "Add your personal Nexus Mods API key in Settings → Nexus Mods to download mods.")
-            return
+            return false
         }
 
-        let item = DownloadItem(title: title, modID: modID)
-        downloads.insert(item, at: 0)
-        let client = nexusClient
-
         // The profile this download is for (it may not be in use when it finishes).
-        let profile = downloadProfiles.removeValue(forKey: modID) ?? activeProfile
+        let item = DownloadItem(title: title, source: .init(modID: modID, fileID: fileID, key: key, expires: expires, profile: profile ?? activeProfile))
+        downloads.insert(item, at: 0)
+        start(item)
 
+        let client = nexusClient
         Task {
             if title.hasPrefix("Nexus mod "), let mod = try? await client.mod(id: modID) {
                 item.title = mod.name
             }
         }
+        return true
+    }
 
-        Task {
+    /// Runs a download, or runs it again after it failed.
+    func start(_ item: DownloadItem) {
+        guard let source = item.source else { return }
+        item.state = .waiting
+        item.progress = 0
+        let client = nexusClient
+        let gate = downloadGate
+        item.task = Task {
             var folder: URL?
             do {
-                let url = try await client.downloadURL(modID: modID, fileID: fileID, key: key, expires: expires)
-                item.state = .downloading
-                let file = try await FileDownloader.download(url) { fraction in
-                    Task { @MainActor in item.progress = fraction }
+                // A few at a time. The link is asked for once it's this
+                // download's turn: Nexus's links stop working after a while.
+                let file = try await gate.run {
+                    let url = try await client.downloadURL(modID: source.modID, fileID: source.fileID, key: source.key, expires: source.expires)
+                    await MainActor.run { item.state = .downloading }
+                    return try await FileDownloader.download(url) { fraction in
+                        Task { @MainActor in item.progress = max(item.progress, fraction) }
+                    }
                 }
                 folder = file.deletingLastPathComponent()
+                try Task.checkCancellation()
                 item.state = .installing
                 // What the profile in use had before the install (the rescan after it adds new mods).
                 let inUseBefore = profiles[activeProfile ?? ""] ?? []
                 let result = await install([file], replaceExisting: true, quiet: true).value
-                assignInstalled(result.installedFolders, to: profile, inUseBefore: inUseBefore)
+                assignInstalled(result.installedFolders, to: source.profile, inUseBefore: inUseBefore)
                 item.state = result.errors.isEmpty ? .installed : .failed(result.errors.joined(separator: "\n"))
             } catch {
-                item.state = .failed(error.localizedDescription)
+                if Task.isCancelled {
+                    downloads.removeAll { $0 === item }
+                } else {
+                    item.state = .failed(error.localizedDescription)
+                }
             }
             if let folder { try? FileManager.default.removeItem(at: folder) }
         }
+    }
+
+    /// Stops a download that hasn't been installed yet and takes it off the list.
+    func cancel(_ item: DownloadItem) {
+        guard item.canCancel else { return }
+        item.task?.cancel()
     }
 
     func clearFinishedDownloads() {
@@ -215,36 +250,34 @@ extension AppModel {
 
         let ids = Set(requests.map(\.modID))
         preparingNexusIDs.formUnion(ids)
-        if let activeProfile {
-            for id in ids { downloadProfiles[id] = activeProfile }
-        }
+        let profile = activeProfile  // the downloads join it, even after a switch
         Task {
             defer { preparingNexusIDs.subtract(ids) }
+            // Mods without a pinned file (a collection's have one): all their
+            // file lists together, not one request each.
+            let files: [Int: [NexusFile]]
+            do {
+                files = try await client.files(forMods: requests.filter { $0.fileID == nil }.map(\.modID))
+            } catch {
+                return show("Some Mods Couldn't Be Queued", detail: error.localizedDescription)
+            }
             var pages: [BrowserQueueItem] = []
             var failures: [String] = []
             for request in requests {
-                defer { preparingNexusIDs.remove(request.modID) }
-                do {
-                    let fileID: Int
-                    if let pinned = request.fileID {
-                        fileID = pinned  // e.g. a collection's exact file
-                    } else if let file = NexusFile.bestMatch(in: try await client.files(forMod: request.modID), version: request.version) {
-                        fileID = file.fileId
-                    } else {
-                        failures.append(String(localized: "\(request.title): no downloadable file"))
-                        continue
-                    }
-                    if isPremium {
-                        downloadAndInstall(modID: request.modID, fileID: fileID, title: request.title)
-                    } else {
-                        pages.append(BrowserQueueItem(
-                            title: request.title,
-                            url: NexusClient.modManagerDownloadPageURL(modID: request.modID, fileID: fileID),
-                            modID: request.modID
-                        ))
-                    }
-                } catch {
-                    failures.append("\(request.title): \(error.localizedDescription)")
+                guard let fileID = request.fileID ?? NexusFile.bestMatch(in: files[request.modID] ?? [], version: request.version)?.fileId else {
+                    failures.append(String(localized: "\(request.title): no downloadable file"))
+                    continue
+                }
+                if isPremium {
+                    downloadAndInstall(modID: request.modID, fileID: fileID, title: request.title, profile: profile)
+                } else {
+                    pages.append(BrowserQueueItem(
+                        title: request.title,
+                        url: NexusClient.modManagerDownloadPageURL(modID: request.modID, fileID: fileID),
+                        modID: request.modID,
+                        fileID: fileID,
+                        profile: profile
+                    ))
                 }
             }
             if !pages.isEmpty {
@@ -263,10 +296,14 @@ extension AppModel {
         browserRequest = BrowserRequest(url: url)
     }
 
-    /// Called by the browser when Nexus hands over an nxm:// link.
-    func browserDidReceiveNXM(_ url: URL) {
-        handleOpenURL(url)
-        advanceBrowserQueue()
+    /// A queued page's download started: goes to the next one, unless another
+    /// page is on screen (its mod was downloaded from somewhere else).
+    private func finishQueuedPage(_ page: BrowserQueueItem) {
+        if browserQueue.first == page {
+            advanceBrowserQueue()
+        } else {
+            browserQueue.removeAll { $0 == page }
+        }
     }
 
     func advanceBrowserQueue() {
