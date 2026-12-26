@@ -1,13 +1,13 @@
 {
-  "originHash" : "8fcb2a662943974470fc23a6c48296df567230597d8452d479fe6a4d33fea958",
+  "originHash" : "8a01953efe47abef2f8a091a3555a36a1a06c46d25f6c3bfa2f5602be093bedc",
   "pins" : [
     {
       "identity" : "archivekit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/ArchiveKit",
       "state" : {
-        "revision" : "3fd8fb36c2a7582e400550bee2781c35e4991afb",
-        "version" : "0.4.0"
+        "revision" : "b9dbf53964db9a85df225c7aafa16d6b99d149f6",
+        "version" : "0.4.1"
       }
     },
     {
