@@ -43,7 +43,7 @@ packages:
   # Mod pictures decoded off the main thread with a memory-capped cache.
   PictureKit:
     url: https://github.com/matguitarist/PictureKit
-    from: 0.5.0
+    from: 0.5.2
   # Test runs on data in /tmp: --selftest and snapshots (tools/selftest.sh, tools/snap.sh).
   AppTestKit:
     url: https://github.com/matguitarist/AppTestKit

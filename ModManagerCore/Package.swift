@@ -16,7 +16,7 @@ let package = Package(
         // Runs ditto, zip, tar and SMAPI's installer without blocking on a full pipe.
         .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.5.0"),
         // Mod archives and save backups: Zip Slip checks, nothing half-written.
-        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.1"),
         // Mod and SMAPI downloads that resume after a dropped connection; SMAPI's GitHub releases.
         .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.5.0"),
         // Folder sizes that count hard links once (the tests measure kept versions with it).
